@@ -1,0 +1,48 @@
+========================================================================
+REPLICATION ENVIRONMENT AND HARDWARE REPORT
+========================================================================
+Generated: 2026-11-01T15:36:52+08:00
+
+[HARDWARE]
+  Operating System      : Windows
+  System Version        : 10.0.26200
+  Release               : 11
+  Architecture          : AMD64
+  Hostname              : DESKTOP-8MKINF7
+  CPU Model             : 12th Gen Intel(R) Core(TM) i5-12600KF
+  Physical Cores        : 10
+  Logical Cores         : 16
+  Total RAM             : 15.8 GiB
+
+[PYTHON ENVIRONMENT]
+  Python Version        : 3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]
+  Interpreter           : D:\E-Resources\anaconda3\python.exe
+  Virtual Env           : D:\E-Resources\anaconda3
+  pip Version           : pip 25.3 from D:\E-Resources\anaconda3\Lib\site-packages\pip (python 3.13)
+
+[KEY PACKAGES]
+  numpy                 : 2.3.5
+  pandas                : 2.3.3
+  scipy                 : 1.16.3
+  statsmodels           : 0.14.5
+  linearmodels          : 7.0
+  pyfixest              : 0.60.0
+  scikit-learn          : 1.7.2
+  matplotlib            : 3.10.6
+  seaborn               : 0.13.2
+  jupyter               : 1.1.1
+  ipython               : 9.7.0
+  psutil                : 7.0.0
+
+[GPU]
+  NVIDIA:
+    not detected
+  AMD:
+    AMD Radeon RX 7700 XT | driver 32.0.11021.1011
+  Intel:
+    not detected
+  Apple:
+    not detected
+  Microsoft:
+    not detected
+

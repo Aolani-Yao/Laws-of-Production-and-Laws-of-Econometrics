@@ -1,0 +1,850 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[UTF8]{ctex}
+\usepackage[a4paper, margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small}
+\usepackage{setspace}
+\usepackage{adjustbox}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=3pt}
+\onehalfspacing
+\setlength{\parskip}{0.35em}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue,
+    bookmarks=true,
+    bookmarksnumbered=true,
+    unicode=true
+]{hyperref}
+
+\begin{document}
+
+\hypersetup{
+    pdftitle={理论一致性验证：生产函数、产出归因与要素报酬的仿真研究},
+    pdfauthor={Aolani Yao},
+    pdfsubject={仿真研究报告},
+    pdfkeywords={生产函数, 边际产品, 要素报酬, 分解规则, 观测等价, 部分识别, Sobol 指数, 数据包络分析}
+}
+
+% ---------- 标题区 ----------
+\begin{center}
+{\LARGE\bfseries 理论一致性验证}\\[6pt]
+{\Large 生产函数、产出归因与要素报酬的仿真研究}\\[14pt]
+{\large Aolani Yao}\\[4pt]
+{\normalsize 仿真研究报告\quad$\cdot$\quad 2026 年 12 月 20 日}
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.6pt}
+\end{center}
+\vspace{4pt}
+
+\begin{center}
+\fbox{\parbox{0.94\textwidth}{\small
+\textbf{摘要}~~边际生产力分配论由三个命题组成：生产函数可微，因此存在边际产品；
+边际产品度量各要素对产出的贡献；贡献决定要素报酬。本文以仿真检验三个命题之间的
+逻辑蕴含关系。模拟器设定数据生成过程，对解析归因对象精确计算，仅在涉及分布时
+使用蒙特卡洛；因此任何分歧都可归因于对象之间的映射。第一部分对同一个生产函数施加
+五种分解规则。
+资本份额在 0.455 到 0.659 之间移动，移动完全来自规则选择。边际产品支付之和超出
+产出，超出量恰等于交互项。第二部分固定技术并移动制度参数。支付之和仅在齐次度
+精确为一时耗尽产出；加价与谈判设定下，观测份额随制度参数连续移动。第三部分用
+配对种子生成两组数值完全相同的数据，两组数据的要素弹性结构不同；数据本身对企业
+弹性离散度不给出任何有限上界；在显式的独立噪声限制下，敏感性界为 0.384（若至多
+把残差方差的 25\% 归因于异质性，则为 0.192）；配置制度改变使聚合系数从 0.31 移
+至 0.46，微观技术不变。第四部分在同一函数上比较六个对象：产出弹性、哈萨尼资本
+份额、Aumann--Shapley 份额、Sobol 一阶与总指数、Shapley 效应，六个数值互不相同。
+截面投影斜率高估偏导数约 54\%。DEA 影子价格比偏离真实边际替代率，CRS 与 VRS 下
+对数偏差的标准差分别约为 1.08 与 1.23。结论：在本文考察的函数形式内，三个命题之间
+不存在必然的逻辑蕴含关系；每一步都需要额外的识别条件。}}
+\end{center}
+\vspace{6pt}
+
+\section{引言}
+
+边际生产力分配论包含三个命题。命题一：生产函数可微，因此每种要素存在边际产品。
+命题二：边际产品度量该要素对产出的贡献。命题三：贡献应当决定要素报酬。三个命题
+属于不同层次。命题一是数学性质。命题二是归因主张。命题三是分配主张。本文的问题是：
+三个命题之间存在多少必然的逻辑蕴含。
+
+该问题在文献中有明确的位置。Mandler（1999, pp. 16--51）指出，总产出的贡献分解依赖
+函数形式、基准状态与分解规则，分解结果并不唯一。Baqaee and Farhi（2020）证明，
+宏观生产函数是微观生产结构与一般均衡条件共同作用的结果；在总量层面，技术关系与
+均衡条件并不总能分开。聚合理论给出严格形式：微观生产函数的存在推不出聚合生产
+函数的存在（Robinson 1953--54；Fisher 1971；Brown and Chang 1976；Felipe and
+Fisher 2003）。Shaikh（1974）给出仿真反例：数据在 $(\ln K/L,\ \ln Y/L)$ 平面上
+排成字母，截面回归仍有高拟合优度；拟合优度不构成结构存在的证据。Felipe and
+McCombie（2013；2015）指出，不变价格数据上的生产函数估计受会计恒等式约束，弹性
+与份额的对应可能是统计假象。这些结果的共同点是：从可观测数据到生产结构解读的每一步
+都需要额外条件。
+
+本文用仿真检验命题链。模拟器设定数据生成过程，对解析归因对象精确计算，仅在涉及
+分布时使用蒙特卡洛。研究对象只观测模拟数据并运行标准程序。两者之间的任何分歧都可以归因于映射本身。
+这与 Shaikh（1974）的方法位置相同：检验的对象是推断程序输出的解读，检验的工具是
+已知结构的反例。
+
+需要先说明范围。本文不检验命题在现实中的真伪。本文检验的是：在命题一成立的条件下，
+命题二与命题三是否随之成立。就本文考察的函数形式而言，仿真给出的答案是否定的，
+并且给出数值：每个环节的缺口有多大，弥补缺口需要什么条件。这些是特定函数形式下的
+精确反例与数值示例，并非断言任何生产函数都无法由更丰富的数据识别。
+
+\section{对象与术语}
+
+全文区分六个对象。表 \ref{tab:objects-zh} 列出各对象回答的问题。文献中经常混用
+这些对象。本文严格区分。
+
+\begin{table}[H]
+\centering\small
+\caption{六个对象与其回答的问题}
+\label{tab:objects-zh}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} ll@{}}
+\toprule
+对象 & 回答的问题 \\
+\midrule
+边际产品 $\partial F/\partial K$ & 给定函数下投入的局部变化率 \\
+路径积分与有限差分 & 沿指定路径的产出变化 \\
+沙普利值 & 按公理体系分配联合产出 \\
+Sobol 指数 & 输入不确定性对输出方差的贡献 \\
+因果效应 & 特定干预相对于反事实的效果 \\
+影子价格 & 特定优化问题中的边际评价 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+术语约定如下。边际产品专指偏导数。产出弹性专指对数导数
+$\partial\ln Y/\partial\ln K$。Aumann--Shapley 值指连续投入空间中的沙普利值
+（Aumann and Shapley 1974）。哈萨尼收益指联盟的联合收益本身（Harsanyi 1959）。
+Sobol 指数分解的是输出方差，且以输入分布为条件（Sobol' 2001）。影子价格指线性
+规划对偶变量的值。因果效应指特定干预相对于反事实基准的效果（Imbens and Angrist
+1994；Heckman and Vytlacil 2005）。六个对象中没有一个是贡献的同义词。把其中任何
+一个当作贡献，都需要独立的论证。
+
+本文不讨论价值论。命题三的规范部分（为什么贡献应当决定报酬）需要价值理论与分配理论，
+Mandler（1999）对此有系统讨论。本文检验实证部分：报酬等于边际产品这一等式，需要
+什么条件。
+
+\section{设计与计算约定}
+
+全部实验在一个可执行笔记本中实现。工具为 NumPy / SciPy / pandas / matplotlib。
+主种子为 2026。每个比较内部使用配对种子：两个数据生成过程使用同一条随机数流。
+因此，任何数值差异都来自结构差异，而非抽样差异。
+
+符号约定：$F$ 为生产函数，$K$ 与 $L$ 为投入，$Y$ 为产出。交互项指 $cKL$。份额指
+要素支付占产出的比例。图表均为灰阶，标签为英文。
+
+计算约定：路径积分使用自适应求积，并与闭式解交叉验证，最大偏差为
+$4.16\times10^{-12}$。Sobol 指数由对数正态／高斯连接结构下解析计算的条件期望
+得到；条件方差是这些 Rao--Blackwell 化条件期望在 1{,}000{,}000 次抽样上的样本
+方差（蒙特卡洛误差约 0.001）。这避免了条件均值分箱估计的向下偏差。DEA 线性
+规划取投入约束对偶变量的值为影子价格。笔记本导出
+\texttt{shares\_mc.csv}（逐状态份额）与\texttt{dea\_raw.csv}（DEA 明细）。
+下文引用的每一个数字都可由种子 2026 复现。
+
+\section{第一部分：分解不唯一}
+
+\subsection{基准函数与五种规则}
+
+基准生产函数为
+\begin{equation}
+F(K,L) \;=\; 0.50\,K + 0.50\,L + 0.25\,KL .
+\label{eq:f1-zh}
+\end{equation}
+该函数含有显式交互项 $0.25KL$，且不含一次齐次性。考察状态 $(K,L) = (1.20,\ 0.90)$。
+产出为 $Y = 1.32$，交互项为 $0.27$。
+
+五种归因规则作用于同一函数、同一状态。表 \ref{tab:rules-zh} 给出结果。规则一，
+边际产品支付 $(K F_K,\ L F_L)$，总和为 $1.59$，超出产出 $0.27$；超出量恰好等于
+交互项，原因是欧拉定理需要一次齐次性，而交互项是二次项。规则二与规则三为路径积分
+的两种投入顺序：先增加资本，资本得到 $aK$，劳动得到其余；先增加劳动，劳动得到
+$bL$，资本得到其余；两者的总和都等于产出。规则四为 Aumann--Shapley 值：从零状态
+沿直线路径积分，交互项平均分给两种要素。规则五为哈萨尼收益：交互项作为第三个对象
+单列，不分配给任何要素。
+
+两种边际产品对象需要区分。原始欧拉支付 $(K F_K,\ L F_L)$ 在本例中总和超过产出。
+下文的蒙特卡洛份额比较使用归一化的边际产品配置
+$s^{MP}_K = K F_K/(K F_K + L F_L)$，把该支付按比例缩放至总和为 $Y$。哈萨尼分解
+包含两项红利与一项交互红利三块；它单独报告，不被强行并入单一的资本份额。
+
+\begin{table}[H]
+\centering\small
+\caption{五种规则在同一状态 $(1.20,\ 0.90)$ 上的归因结果。$Y = 1.32$，
+交互项 $0.25KL = 0.27$。边际产品支付行的份额按支付总和计算，其余按产出计算。}
+\label{tab:rules-zh}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccc}
+\toprule
+规则 & 资本 & 劳动 & 交互单列 & 总和 & 资本份额 \\
+\midrule
+边际产品支付 $(KF_K,\ LF_L)$ & 0.870 & 0.720 & --- & 1.590 & 0.547 \\
+路径，资本先行 & 0.600 & 0.720 & 0 & 1.320 & 0.455 \\
+路径，劳动先行 & 0.870 & 0.450 & 0 & 1.320 & 0.659 \\
+Aumann--Shapley 值 & 0.735 & 0.585 & --- & 1.320 & 0.557 \\
+哈萨尼收益（交互单列） & 0.600 & 0.450 & 0.270 & 1.320 & 0.455 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+五个结果互不相同。资本份额从 0.455 到 0.659。函数完全已知，没有统计误差。差异
+全部来自规则。规则之间的选择需要额外的标准。该标准无法从函数中导出。
+
+表 \ref{tab:kl-zh} 给出联合生产的极端情形。函数取 $F = KL$，从零状态变化到
+$(1,1)$。资本先行路径下，资本得到 0，劳动得到 1。劳动先行路径下，两者互换。
+Aumann--Shapley 值取两序平均，各得 0.5。边际产品支付给出 $(1,1)$，总和为 2，
+超出产出 1。同一函数、同一终态，四组归因完全不同。沙普利值是其中一种规则。它
+依赖公理体系。公理体系是一种选择，且独立于生产过程。
+
+\begin{table}[H]
+\centering\small
+\caption{$F = KL$ 从 $(0,0)$ 到 $(1,1)$ 的四组归因}
+\label{tab:kl-zh}
+\begin{tabular*}{0.8\textwidth}{@{\extracolsep{\fill}} lcc@{}}
+\toprule
+规则 & 资本 & 劳动 \\
+\midrule
+路径，资本先行 & 0 & 1 \\
+路径，劳动先行 & 1 & 0 \\
+Aumann--Shapley 值 & 1/2 & 1/2 \\
+边际产品支付 & 1 & 1（总和 $2 > Y = 1$） \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_rules.png}
+\caption{(a) $F = KL$ 的两条路径。(b) 式 \eqref{eq:f1-zh} 在状态 $(1.2,\ 0.9)$
+处四种规则的资本份额。}
+\label{fig:rules-zh}
+\end{figure}
+
+\subsection{路径族}
+
+两条极端顺序是连续路径族的端点。设 $K(t) = K_1 t^{p}$、$L(t) = L_1 t$，
+$t\in[0,1]$。资本的线积分为
+\begin{equation}
+\phi_K(p) \;=\; a K_1 + c K_1 L_1\,\frac{p}{p+1} .
+\label{eq:path-zh}
+\end{equation}
+$p \to 0$ 对应资本先行。$p \to \infty$ 对应劳动先行。$p = 1$ 对应直线路径，即
+Aumann--Shapley 值。直线路径只是族中的一条，$p$ 的任何取值都是可容许路径。状态
+$(1.20,\ 0.90)$ 处，资本份额随 $p$ 从 0.4545 连续移动到 0.6591（图
+\ref{fig:paths-zh}a）。式 \eqref{eq:path-zh} 以闭式解计算，并与数值求积交叉验证。
+
+Aumann--Shapley 值选定直线路径。选定的依据是公理体系，而非生产过程。路径依赖因此
+没有被消除；它以公理为依据固定在直线路径上。同样地，积分的起点取零状态。零状态
+在现实生产中不存在：企业不从零资本与零劳动开始生产。基准与路径都是规则内的选择，
+两个选择都需要函数之外的标准（Mandler 1999）。
+
+\subsection{状态分布上的蒙特卡洛}
+
+单一状态可能带有特殊性。表 \ref{tab:mc-zh} 将四种完整配置施加于 2{,}000 个
+随机状态。状态从独立对数正态分布抽取，对数标准差为 0.30；四种完整配置为两种
+路径顺序、Aumann--Shapley 与归一化边际产品配置。哈萨尼三分解只在参考状态报告。
+结果显示三点。第一，规则的顺序在任何状态都保持：资本先行最低，劳动先行最高。
+第二，规则之间的平均极差为 0.198；
+单个规则内的抽样标准差平均为 0.080；前者约为后者的 2.5 倍。规则选择的影响约为
+抽样波动的 2.5 倍。第三，平均极差在数值上恰好等于交互项占产出的平均份额：劳动
+先行与资本先行两种规则的份额之差就是 $cKL/Y$。交互项越大，规则之间的分歧越大。
+交互项为零时，函数可加分离，联合生产不存在，规则之间的分歧同时消失。
+
+\begin{table}[H]
+\centering\small
+\caption{2{,}000 个随机状态上的资本份额分布。状态为独立对数正态，
+对数标准差 0.30。}
+\label{tab:mc-zh}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccc}
+\toprule
+规则 & 均值 & 标准差 & 最小值 & 最大值 \\
+\midrule
+路径，资本先行 & 0.399 & 0.084 & 0.162 & 0.685 \\
+路径，劳动先行 & 0.597 & 0.084 & 0.302 & 0.824 \\
+Aumann--Shapley 值 & 0.498 & 0.082 & 0.233 & 0.752 \\
+边际产品（归一化） & 0.498 & 0.069 & 0.265 & 0.721 \\
+\midrule
+\multicolumn{5}{l}{\footnotesize 规则间平均极差 0.198；规则内平均抽样标准差 0.080。
+四种完整配置；哈萨尼收益单独报告。} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_paths_mc.png}
+\caption{(a) 资本份额沿路径族 \eqref{eq:path-zh} 的移动。(b) 2{,}000 个随机
+状态上四种规则的份额分布。}
+\label{fig:paths-zh}
+\end{figure}
+
+\section{第二部分：报酬的耗尽与制度依赖}
+
+\subsection{齐次度}
+
+边际生产力论的耗尽结论依赖欧拉定理。设 $F = K^{0.25}L^{\beta}$，齐次度为
+$\delta = 0.25 + \beta$。边际产品支付满足恒等式
+\begin{equation}
+K F_K + L F_L \;=\; \delta\,Y .
+\label{eq:euler-zh}
+\end{equation}
+表 \ref{tab:deg-zh} 用三个齐次度验证该恒等式，数值误差为零。耗尽（支付总和等于
+产出）只在 $\delta = 1$ 时成立。$\delta$ 是参数设定。它可以从数据估计，也可以被
+理论设定，但它并非生产过程推出的必然性质。剑桥资本争论指出了更深层的问题：总量
+资本 $K$ 本身需要估值价格，而估值价格依赖分配（Robinson 1953--54；Sraffa 1960；
+Samuelson 1966；Harcourt 1969）。耗尽所需的条件处于理论内部。
+
+\begin{table}[H]
+\centering\small
+\caption{齐次度与耗尽：$F = K^{0.25}L^{\beta}$，支付按边际产品计算}
+\label{tab:deg-zh}
+\begin{tabular*}{0.75\textwidth}{@{\extracolsep{\fill}} lccc@{}}
+\toprule
+齐次度 $\delta$ & $\beta$ & $(KF_K + LF_L)/Y$ & 耗尽 \\
+\midrule
+0.85 & 0.60 & 0.850 & 否 \\
+1.00 & 0.75 & 1.000 & 是 \\
+1.15 & 0.90 & 1.150 & 否 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{产品市场加价}
+
+固定技术为柯布--道格拉斯形式（Cobb and Douglas 1928）$Y = K^{0.30}L^{0.70}$，
+规模报酬不变。价格接受下，要素按边际产品支付，份额为 0.30/0.70。引入产品市场
+加价 $\mu$。要素按边际收益产品支付：$w = F_L/\mu$、$r = F_K/\mu$。表
+\ref{tab:mk-zh} 给出结果。$\mu = 1.4$ 时，劳动份额降为 0.50，租金份额为 0.286。
+此时若用份额推断弹性，得到 $\hat\alpha = 1 - s_L = 0.50$；真实弹性为 0.30，
+推断偏离 20 个百分点。偏离全部来自制度参数 $\mu$。技术没有变化。
+
+不完全竞争下的边际收益产品支付是标准结果。经验研究中份额即弹性的推断，隐含
+$\mu = 1$。$\mu = 1$ 是制度假设。其成立需要产品市场结构的证据，而非生产函数的
+证据。
+
+\begin{table}[H]
+\centering\small
+\caption{同一技术 $Y = K^{0.30}L^{0.70}$ 在加价下的份额}
+\label{tab:mk-zh}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccc}
+\toprule
+加价 $\mu$ & 劳动份额 & 资本份额 & 租金份额 & 份额推断的弹性 & 真实弹性 \\
+\midrule
+1.0 & 0.700 & 0.300 & 0.000 & 0.300 & 0.30 \\
+1.2 & 0.583 & 0.250 & 0.167 & 0.417 & 0.30 \\
+1.4 & 0.500 & 0.214 & 0.286 & 0.500 & 0.30 \\
+1.6 & 0.438 & 0.188 & 0.375 & 0.563 & 0.30 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{递增收益下的谈判}
+
+规模报酬递增时，边际产品支付之和超过产出，耗尽不可能按边际产品成立。设
+$Y = K^{0.25}L^{0.90}$，$\delta = 1.15$。欧拉恒等式给出
+$K F_K + L F_L = 1.15Y > Y$：缺口是 $0.15Y$ 的欧拉赤字，而非剩余。记
+$\lambda\in[0,1]$ 为资本的谈判权重，把实际产出分配为
+\begin{equation}
+s_K \;=\; 0.10 + 0.15\,\lambda,\qquad
+s_L \;=\; 0.90 - 0.15\,\lambda .
+\label{eq:bargain-zh}
+\end{equation}
+$\lambda=0$ 时，劳动得到其边际产品（$0.90Y$），资本得到残差 $0.10Y$；
+$\lambda=1$ 时，资本得到其边际产品（$0.25Y$），劳动得到残差 $0.75Y$。对每个
+$\lambda$ 都有 $s_K+s_L=1$ 且 $wL+rK=Y$。表 \ref{tab:br-zh} 给出结果。$\lambda$
+从 0 移到 1，劳动份额从 0.90 连续移动到 0.75，资本份额从 0.10 移动到 0.25。
+耗尽在每一个 $\lambda$ 下都按构造成立；份额的高低由谈判权重决定。该报酬规则只是
+众多规则中的一种。规则变化，份额随之变化，技术不变。观测份额落在 0.75 到 0.90
+之间的任何位置都与该技术相容。份额由报酬规则决定，报酬规则属于制度设定。从份额
+反推技术参数，需要先固定制度参数。
+
+\begin{table}[H]
+\centering\small
+\caption{递增收益技术 $Y = K^{0.25}L^{0.90}$（$\delta = 1.15$）下的份额
+与谈判权重}
+\label{tab:br-zh}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lcccc@{}}
+\toprule
+谈判权重 $\lambda$ & 劳动份额 & 资本份额 & 支付总和$/Y$ & 耗尽 \\
+\midrule
+0.00 & 0.9000 & 0.1000 & 1.000 & 是 \\
+0.25 & 0.8625 & 0.1375 & 1.000 & 是 \\
+0.50 & 0.8250 & 0.1750 & 1.000 & 是 \\
+0.75 & 0.7875 & 0.2125 & 1.000 & 是 \\
+1.00 & 0.7500 & 0.2500 & 1.000 & 是 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_euler_inst.png}
+\caption{(a) 边际产品支付之和随齐次度变化。(b) 加价下的份额。(c) 递增收益
+下的谈判份额。三个实验中技术固定。}
+\label{fig:euler-zh}
+\end{figure}
+
+\section{第三部分：观测等价与识别}
+
+\subsection{配对种子：两个机制，一组数据}
+
+两个数据生成过程共用一条随机数流。世界 A（同质）：
+\begin{equation}
+\ln Y_i \;=\; 0.30 \ln K_i + 0.70 \ln L_i + \eta_i .
+\label{eq:worldA-zh}
+\end{equation}
+世界 B（异质）：企业弹性 $\alpha_i = 0.30 + \zeta_i$，$\mathrm{SD}(\zeta) = 0.10$，
+噪声改定义为 $\eta_i' = \eta_i - \zeta_i(\ln K_i - \ln L_i)$：
+\begin{equation}
+\ln Y_i \;=\; \alpha_i \ln K_i + (1 - \alpha_i)\ln L_i + \eta_i' .
+\label{eq:worldB-zh}
+\end{equation}
+世界 A 的噪声 $\eta_i$ 与投入独立。世界 B 中重新定义的噪声
+$\eta_i'=\eta_i-\zeta_i(\ln K_i-\ln L_i)$ 由对称性只是与投入不相关，但
+并不独立于投入：其条件方差依赖 $(\ln K_i-\ln L_i)^2$。两个过程生成相同的数据。
+逐企业最大差异为 $2.2\times10^{-16}$，即双精度舍入。
+截面上 1{,}200 家企业的 OLS 给出 $\hat\alpha = 0.287$（SE 0.016），两个世界
+完全一致。
+
+两个世界的反事实不同。资本增加 10\% 时，世界 A 每家企业的对数产出增加
+$0.30\ln 1.1 = 0.0286$。世界 B 的增量为 $\alpha_i \ln 1.1$，标准差为 0.0096。
+企业层面的弹性相差可达 0.2 以上。用弹性异质性回答的问题，两个世界给出不同答案。
+用联合分布回答的问题，两个世界给出相同答案。区分两个世界需要联合分布之外的证据。
+观测等价性的准确表述是：相对于该信息集，弹性结构不可识别。Felipe and McCombie
+（2013；2015）的会计恒等式机制是同一逻辑的另一形式。
+
+\subsection{弹性离散度：数据能说明什么}
+
+前述精确等价对离散度的解读有直接含义。记
+$w_i=\ln K_i-\ln L_i$，$u_i=\ln Y_i-0.30\ln K_i-0.70\ln L_i$。在世界 B 中，
+$\alpha_i=0.30+\zeta_i$ 且 $\eta_i'=\eta_i-\zeta_iw_i$，故
+\begin{equation}
+u_i \;=\; \zeta_i w_i + \eta_i' \;=\; \eta_i .
+\label{eq:cancel-zh}
+\end{equation}
+异质性项与重新定义的噪声精确抵消。由于 $(K,L,\eta)$ 的抽样独立于 $\zeta$，
+可观测数据的联合分布完全不依赖 $s=\mathrm{SD}(\zeta)$。在这一高斯构造下，
+任意 $s\ge0$ 都与同一组数据相容：数据本身对企业的弹性离散度不给出任何有限上界。
+同样的论证适用于 $\alpha_i$ 的任意保均值离散化：令
+$\eta_i'=\eta_i-(\alpha_i-0.30)w_i$，则观测到的
+$\ln Y_i=0.30\ln K_i+0.70\ln L_i+\eta_i$ 不变。重新定义的噪声不在独立噪声类中，
+因为 $\mathrm{Cov}(\eta_i',\zeta_iw_i)=-\mathrm{Var}(\zeta_iw_i)\ne0$。
+
+因此，要得到上界，必须引入显式假设。假设分析者坚持受限的独立噪声模型
+$u_i=\zeta_iw_i+\eta_i^{ind}$，其中 $\zeta_i$ 独立于 $w_i$，
+$\eta_i^{ind}$ 独立于 $(K_i,L_i,\zeta_i)$，且
+$\mathrm{Var}(\eta_i^{ind})=\sigma^2_\eta\ge0$。则
+\begin{equation}
+\sigma^2_{\mathrm{res}} \;=\; s^2\,\mathrm{Var}(w) + \sigma^2_\eta
+\quad\Longrightarrow\quad
+0\le s\le\sqrt{\sigma^2_{\mathrm{res}}/\mathrm{Var}(w)}\approx 0.384 .
+\label{eq:set-zh}
+\end{equation}
+该界在该受限类内是紧的；它不是上述世界 B 类的数据驱动上界。
+
+为使敏感性分析透明，令 $h\in[0,1]$ 为分析者愿意归因于斜率异质性的观测残差
+方差份额上限。则
+\begin{equation}
+s^2\,\mathrm{Var}(w)\;\le\;h\,\sigma^2_{\mathrm{res}},\qquad
+s_{\max}(h)=\sqrt{h\,\sigma^2_{\mathrm{res}}/\mathrm{Var}(w)} .
+\label{eq:h-zh}
+\end{equation}
+表 \ref{tab:set-zh} 给出结果。观测残差方差为 0.0384，
+$\mathrm{Var}(\ln K-\ln L)$ 为 0.2600。$h=0.25$ 时界为 0.192；$h=1$ 时为 0.384。
+实际世界 B 抽样中 $s\approx 0.100$（对应异质性份额约 $h=0.068$），落在受限界内；
+它只是无界等价类中的一个成员。
+把异质性搁置以获得点归因，相当于取 $h=0$，这是关于世界的假设，而非从数据得到的
+发现。这些是假设驱动的敏感性界，不是置信集（部分识别参见 Manski 2003；
+不完全观测下的结构恢复参见 Hester 1976）。
+
+还有一项设计上的局限。从无界正态分布抽取 $\zeta_i$ 会使 1{,}200 家企业中有
+2 家弹性为负（最小 $-0.021$）。这是用高斯分布刻画弹性的产物；采用同均值、
+同标准差的 Beta 等有界分布可以避免。这里的不可识别论证不依赖参数分布族：
+$\alpha_i$ 的任何保均值离散化都可以由 $\eta_i'$ 抵消。
+
+\begin{table}[H]
+\centering\small
+\caption{显式异质性方差预算下的弹性离散度敏感性界}
+\label{tab:set-zh}
+\begin{tabular*}{0.9\textwidth}{@{\extracolsep{\fill}} lcc@{}}
+\toprule
+异质性份额 $h$ & 方差预算 $h\,\sigma^2_{\mathrm{res}}$ &
+$\mathrm{SD}(\alpha_i)$ 的上界 \\
+\midrule
+0.00 & 0.0000 & 0.0000 \\
+0.10 & 0.0038 & 0.1215 \\
+0.25 & 0.0096 & 0.1921 \\
+0.50 & 0.0192 & 0.2717 \\
+0.75 & 0.0288 & 0.3328 \\
+1.00 & 0.0384 & 0.3843 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_equiv.png}
+\caption{(a) 两个世界的同一散点。(b) 两个世界的企业反事实响应。(c) 作为
+异质性方差份额 $h$ 函数的弹性离散度敏感性界。}
+\label{fig:equiv-zh}
+\end{figure}
+
+\subsection{基准状态与哈萨尼收益}
+
+哈萨尼收益同样依赖基准。有限差分分解围绕基准状态 $(K_0, L_0)$ 计算：
+\begin{equation}
+Y_K = a\,\Delta K + c\,\Delta K\,L_0,\quad
+Y_L = b\,\Delta L + c\,K_0\,\Delta L,\quad
+Y_{KL} = c\,\Delta K\,\Delta L .
+\label{eq:mobius-zh}
+\end{equation}
+表 \ref{tab:base-zh} 给出三个基准下的结果。终态固定为 $(1.20,\ 0.90)$。零基准下
+交互项为 0.27。基准 $(1,1)$ 下交互项为 $-0.005$，符号反转，劳动的收益为负。三个
+基准下的三组分解互不相同。产出的水平相同，基准不同，归因不同。基准的选择需要函数
+之外的标准，与路径的选择性质相同。Aumann--Shapley 值以零状态为基准。该基准同样
+是一种选择。
+
+\begin{table}[H]
+\centering\small
+\caption{同一终态 $(1.20,\ 0.90)$ 在三个基准下的有限差分分解。
+总和为 $Y - F(K_0, L_0)$。}
+\label{tab:base-zh}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccc}
+\toprule
+基准 $(K_0, L_0)$ & 资本 & 劳动 & 交互 & 总和 \\
+\midrule
+$(0,\ 0)$ & 0.600 & 0.450 & 0.270 & 1.320 \\
+$(1,\ 1)$ & 0.150 & $-0.075$ & $-0.005$ & 0.070 \\
+$(0.5,\ 0.5)$ & 0.438 & 0.250 & 0.070 & 0.758 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{聚合}
+
+聚合给出最后一个环节。400 家企业，每家生产函数为
+\begin{equation}
+\ln Y_{it} \;=\; a_i + \alpha_i \ln K_{it} + (1-\alpha_i)\ln L_{it},
+\qquad \alpha_i \sim U(0.10,\ 0.50),
+\label{eq:micro-zh}
+\end{equation}
+均值 0.30。每个微观函数的齐次度都精确为一。总量资本沿平滑路径移动，$T = 60$ 期。
+两种配置制度：静态配置固定，且与 $\alpha_i$ 无关；迁移配置初始逆 $\alpha_i$ 倾斜，
+随后向高 $\alpha_i$ 企业移动。微观技术在两种制度下完全相同。
+
+总量回归 $\ln Y_t = c + \hat\beta \ln K_t + \hat\gamma \ln L_t$ 的结果列于表
+\ref{tab:agg-zh}。静态制度下 $\hat\beta = 0.314$；迁移制度下 $\hat\beta = 0.457$。
+两个 $R^2$ 都超过 0.99。总量系数相差 0.14，而没有任何企业技术发生变化。弹性之和
+同样移动：静态制度下 $\hat\beta + \hat\gamma = 1.031$，迁移制度下为 0.867。微观
+齐次度处处为一；总量的齐次度既非恒定，也非一。
+
+最后一行是比例实验。迁移制度的末期，总量资本增加 5\%，配置不变。真实响应为收入
+加权弹性乘以 $\ln 1.05$，等于 0.017。总量回归的预测为 $\hat\beta\ln 1.05 = 0.022$，
+高估 32\%。高估来自配置与 $\alpha_i$ 的相关：总量资本增加时，高弹性企业获得的
+资本增量更大，总量系数把配置效应计入技术效应。
+
+聚合定理给出严格的表述：聚合生产函数的存在需要特定的技术与聚合条件（Fisher
+1971；Brown and Chang 1976；Felipe and Fisher 2003）。配置制度变化破坏这些条件，
+同时保持拟合优度极高。拟合优度为 0.999；外推误差为 32\%。
+
+\begin{table}[H]
+\centering\small
+\caption{两种配置制度下的总量回归。微观弹性分布完全相同，每个微观函数齐次度
+为一。}
+\label{tab:agg-zh}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccc}
+\toprule
+制度 & $\hat\beta$ & $\hat\gamma$ & $\hat\beta + \hat\gamma$ & $R^2$ &
+收入加权 $\alpha$ \\
+\midrule
+静态 & 0.314 & 0.717 & 1.031 & 0.9999 & 0.3245 \\
+迁移 & 0.457 & 0.410 & 0.867 & 0.9985 & 0.3477 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\\[2pt]
+{\footnotesize 注：$+5\%$ 比例实验（迁移制度末期）：真实响应 0.017，总量回归
+预测 0.022。}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_agg.png}
+\caption{(a) 两种制度下的总量路径，总量投入相同。(b) 总量系数、收入加权弹性
+与微观均值。}
+\label{fig:agg-zh}
+\end{figure}
+
+\section{第四部分：敏感性、干预与影子价格}
+
+\subsection{Sobol 指数与六个对象}
+
+第四部分比较同一函数上的不同对象。函数取非对称形式
+\begin{equation}
+F_2(K,L) \;=\; 0.70\,K + 0.30\,L + 0.25\,KL .
+\label{eq:f2-zh}
+\end{equation}
+输入独立，对数正态，对数标准差 0.35。Sobol 分解（Sobol' 2001；Owen 2014；Song,
+Nelson and Staum 2016）将输出方差分解为
+\begin{equation}
+\mathrm{Var}(Y) \;=\; V_K + V_L + V_{KL} .
+\label{eq:sobol-zh}
+\end{equation}
+一阶指数为 $S_K = \mathrm{Var}(E[Y|K])/\mathrm{Var}(Y)$，总指数为
+$S_K^T = 1 - S_L$，Shapley 效应为 $\gamma_K = (S_K + S_K^T)/2$。条件期望在
+对数正态／高斯连接结构下解析计算；条件方差是这些 Rao--Blackwell 化条件期望在
+1{,}000{,}000 次抽样上的样本方差（蒙特卡洛误差约 0.001）。例如，输入独立时
+$E[Y\mid K]=aK+(b+c\mu_L)K$，其中 $\mu_L=E[L]$。数值结果：
+$S_K = 0.7399$，$S_L = 0.2535$，$S_K^T = 0.7465$，交互项的方差份额为
+0.0066，$\gamma_K = 0.7432$。
+
+输入相关时，$S_K^T=1-S_L$ 是条件期望意义下的总指数，而不是可加的方差份额：
+一阶指数与总指数不必加总为一，且可能出现 $S_K^T<S_K$。Shapley 效应是 $K$ 在
+方差博弈各排序上的边际贡献的平均（Owen 2014；Song, Nelson and Staum 2016）。
+
+均值状态处的六个对象列于表 \ref{tab:obj-zh}。哈萨尼资本份额为 $aK/Y$；
+交互红利 $cKL$ 在均值状态约占产出的 0.21，与第一部分一样不作分配。六个数值互不相同。
+
+一个对比值得注意。交互项占产出的份额为 0.21，占方差的份额为 0.0066。同一个交互
+项，在水平分解中约占五分之一，在方差分解中约占 0.7\%。两个分解回答不同的问题：
+一个分解产出水平，一个分解方差来源。方差分解以输入分布为条件；输入分布变化，
+指数随之变化。指数同时依赖函数与分布。把指数理解为贡献，需要先论证分布的选择。
+
+\begin{table}[H]
+\centering\small
+\caption{同一函数 $F_2$ 在均值状态 $(1.063,\ 1.063)$ 上的六个对象}
+\label{tab:obj-zh}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lc@{}}
+\toprule
+对象 & 数值 \\
+\midrule
+资本的产出弹性（边际产品口径） & 0.763 \\
+哈萨尼资本份额 $aK/Y$ & 0.553 \\
+Aumann--Shapley 份额 & 0.658 \\
+Sobol 一阶指数 $S_K$ & 0.7399 \\
+Sobol 总指数 $S_K^T$ & 0.7465 \\
+Shapley 效应 $\gamma_K$ & 0.7432 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{相关输入}
+
+输入相关时，一阶指数与总指数显著分离。表 \ref{tab:rho-zh} 给出高斯连接相关系数
+从 0 到 0.9 的结果。$\rho = 0.9$ 时，$S_K = 0.9679$，而 $S_K^T = 0.0840$，两个指数
+相差一个数量级；此处 $S_K^T=1-S_L$ 是条件期望指数，而非可加的方差份额，并且它
+小于 $S_K$。Shapley 效应居中，为 0.5259。输入的统计相依是数据的性质。归因随
+相依结构大幅移动。应用于生产数据时，$K$ 与 $L$ 的观测值几乎总是共同变动的：要素
+选择、经济周期与产业需求都会产生共同变动。独立输入的 Sobol 分解直接可见；而相关
+输入的理解需要说明相依结构的来源（Song, Nelson and Staum 2016 专门处理了相关输入
+的解释困难）。
+
+\begin{table}[H]
+\centering\small
+\caption{输入相关系数与 Sobol 指数}
+\label{tab:rho-zh}
+\begin{tabular*}{0.7\textwidth}{@{\extracolsep{\fill}} lccc@{}}
+\toprule
+$\rho$ & $S_K$ & $S_K^T$ & $\gamma_K$ \\
+\midrule
+0.0 & 0.7394 & 0.7457 & 0.7425 \\
+0.3 & 0.8040 & 0.5444 & 0.6742 \\
+0.6 & 0.8802 & 0.3228 & 0.6015 \\
+0.9 & 0.9679 & 0.0840 & 0.5259 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_sobol.png}
+\caption{(a) 六个对象在同一函数上的数值。(b) 指数随输入相关系数的移动。}
+\label{fig:sobol-zh}
+\end{figure}
+
+\subsection{偏导数、总导数、投影斜率}
+
+第三组对象围绕 $dY/dK$。企业联合选择投入：$\ln L = 0.8\,\ln K + \nu$。均值状态
+$(1.051,\ 1.036)$ 处，三个对象为
+\begin{equation}
+F_K = 0.959,\qquad
+F_K + F_L\,\frac{dL}{dK} = 1.403,\qquad
+\text{截面投影斜率} = 1.478\ (HC1\ SE\ 0.0125).
+\label{eq:deriv-zh}
+\end{equation}
+偏导数是理论对象：劳动不变时资本的局部变化率。总导数是沿选择曲线的变化率。截面
+斜率是 $Y$ 对 $K$ 的线性投影斜率：它把劳动的共同变动计入资本。由于
+$E[Y\mid K]$ 非线性，OLS 斜率 $\mathrm{Cov}(Y,K)/\mathrm{Var}(K)$ 是局部共同变动
+斜率的方差加权平均，而不是均值状态处的总导数：本次抽样中它为 1.478，比总导数
+1.403 高约 5.3\%，比偏导数 0.959 高约 54\%。报告的标准误为 HC1 异方差稳健标准误
+（0.0125）；传统同方差标准误为 0.0061。有限变化的两个结果同样列出：资本增加
+10\%、劳动不变时，$\Delta Y = 0.101$，为产出的 7.6\%；劳动沿曲线同步调整时，
+$\Delta Y = 0.149$，为产出的 11.3\%。
+
+三个导数对象与两个差分对象，五个数值，各自回答各自的问题。因果效应的估计需要
+干预定义与反事实基准（Imbens and Angrist 1994；Heckman and Vytlacil 2005）。
+干预定义不同，效应不同。偏导数、总导数、截面斜率与有限差分之间的分别，正是干预
+定义分别的具体形式。
+
+\subsection{DEA 影子价格}
+
+数据包络分析不预设函数形式。本小节回到第三部分的世界 A 数据，即
+$Y=K^{0.30}L^{0.70}$ 的柯布--道格拉斯技术，而不是前两小节所用的 $F_2$。
+DEA 从观测到的 $(K,L,Y)$ 点构造生产可能集，需要的假设是自由处置性、
+凸性与规模报酬设定（Charnes, Cooper and Rhodes 1978）。对 200 个决策单元求解
+投入导向规划，取两个投入约束的对偶变量为影子价格。其比值是假设前沿上的边际
+替代率。真实边际替代率为 $(0.30/0.70)(L/K)$，在截面上连续分布。结果有三点。
+
+第一，影子价格比 $u_K/u_L$ 的取值高度离散：CRS 前沿下只取 4 个不同值，VRS 前沿
+下取 23 个，60\% 子样本前沿下取 7 个。第二，对真实边际替代率的对数偏差：CRS 的
+均值为 $-0.241$，VRS 的均值为 $+0.380$，子样本的均值为 $+0.344$；标准差分别为
+1.084（CRS）、1.230（VRS）与 0.670（子样本）。标准差 1.08 意味着影子价格比与
+真实值的比值经常偏离数倍。第三，某些零影子价格角点处乘子不唯一：约 4\% 的单元
+在 CRS 与 VRS 下影子价格为零，子样本下约 2\%。这些单元没有有限的价比，故被
+排除在对数偏差统计之外；该统计只在两个投入乘子均为正的单元上计算。
+
+影子价格因此依赖三项设定：前沿的规模报酬、参考集的构成、约束的选取。改变任何
+一项，数值随之改变。Bogetoft, Hougaard and Smilgins（2016）将 DEA 与
+Aumann--Shapley 成本分配连接起来；两者的组合同样需要成本分摊的规则。DEA 避开
+函数形式，但保留了自身的假设集。影子价格是对偶问题的边际评价。将其理解为生产贡献，
+需要论证前沿构造与真实生产过程一致。这一论证超出了 DEA 自身。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_intervention_dea.png}
+\caption{(a) 三个导数对象的对比。(b) DEA 影子价格比与真实边际替代率。}
+\label{fig:dea-zh}
+\end{figure}
+
+\section{结论}
+
+本文在仿真环境中检验三命题链条。结果分五条。
+
+\begin{enumerate}
+\item \textbf{分解不唯一。}函数已知、状态已知、无估计误差的条件下，五种规则给出
+从 0.455 到 0.659 的资本份额。路径族连续覆盖该区间。规则间差异约为状态抽样波动的
+2.5 倍。边际产品支付之和超出产出，超出量恰为交互项。从命题一到命题二没有蕴含
+关系；需要分解规则与基准状态两个额外选择。
+
+\item \textbf{报酬等于边际产品需要两个条件。}齐次度精确为一，制度参数固定为竞争。
+齐次度偏离一处，支付与产出分离；制度参数移动处，份额离开技术弹性。加价 1.4 下用
+份额推断弹性，误差为 20 个百分点。递增收益下边际产品支付超出产出 $0.15Y$，即
+欧拉赤字；把实际产出可行分配的谈判规则使同一技术支持 0.75 至 0.90 的劳动份额
+区间，而技术不变。从命题二到命题三没有蕴含关系。
+
+\item \textbf{结构不可识别。}配对种子下，同质与异质弹性两个机制生成数值完全相同
+的数据。数据本身对弹性离散度不给出有限上界：重新定义的噪声精确抵消异质性项。
+在显式的独立噪声限制下，残差方差给出 0.384 的界；若至多把残差方差的 25\% 归因于
+异质性，界为 0.192，世界 B 抽样（$s=0.100$）落在其内。聚合系数在配置制度改变时从
+0.31 移至 0.46，微观技术不变；总量比例实验高估 32\%。信息集内的统计量无法区分
+技术解读与配置解读。
+
+\item \textbf{六个对象互不相同。}产出弹性、哈萨尼资本份额 $aK/Y$、
+Aumann--Shapley 份额、两个 Sobol 指数与 Shapley 效应在同一函数上取六个不同
+数值。截面投影斜率（1.478）比均值状态总导数（1.403）高 5.3\%，比偏导数（0.959）
+高 54\%。DEA 影子价格比偏离真实边际替代率。每个对象回答一个良定义的问题。其中
+没有一个是贡献的同义词。
+
+\item \textbf{生产函数是内部一致的分解工具。}作为分解工具，它有效。作为归因与
+报酬的理论，它需要函数之外的论证：分解规则、基准状态、齐次度、制度参数、输入
+分布、干预定义。这些条件在识别框架内是明确的。给出它们，等于给出理论本身。这
+与 Mandler（1999）的结论一致，也把 Shaikh（1974）的检验逻辑从拟合层面推进到归因
+层面。
+\end{enumerate}
+
+边界与后续。全部结论来自仿真设定。设定是构造性的反例，且限于本设定的参数化。
+上文的弹性离散度界是假设驱动的敏感性界，不是置信集；高斯弹性抽样还产生了
+1{,}200 家企业中的 2 个负弹性，这一局限可用同均值、同方差的有界分布避免。
+反例足以否定蕴含关系；它不能给出现实数据中偏差的大小。现实数据中每项条件的偏离
+幅度，需要单独的经验研究。可行的方向包括：不完全观测下结构恢复的一般理论（Hester
+1976 一类的问题），相关输入下敏感性指数的解释（Song, Nelson and Staum 2016），
+聚合条件与企业弹性异质性的联合估计，以及制度参数与份额的独立度量。
+
+\section*{参考文献}
+\small
+\begin{itemize}
+\item Aumann, R.~J., and L.~S. Shapley. 1974. \emph{Values of Non-Atomic
+Games}. Princeton: Princeton University Press.
+\item Baqaee, D.~R., and E. Farhi. 2020. ``The Macroeconomic Impact of
+Microeconomic Shocks: Beyond Hulten's Theorem.'' \emph{Econometrica} 88
+(3): 1155--1203.
+\item Bogetoft, P., J.~L. Hougaard, and A. Smilgins. 2016. ``Applied Cost
+Allocation: The DEA--Aumann--Shapley Approach.'' \emph{European Journal
+of Operational Research} 254 (2): 667--678.
+\item Brown, M., and W.~W. Chang. 1976. ``Capital Aggregation in a
+General Equilibrium Model of Production.'' \emph{Econometrica} 44 (6):
+1179--1200.
+\item Charnes, A., W.~W. Cooper, and E. Rhodes. 1978. ``Measuring the
+Efficiency of Decision Making Units.'' \emph{European Journal of
+Operational Research} 2 (6): 429--444.
+\item Cobb, C.~W., and P.~H. Douglas. 1928. ``A Theory of Production.''
+\emph{American Economic Review} 18 (1): 139--165.
+\item Felipe, J., and F.~M. Fisher. 2003. ``Aggregation in Production
+Functions: What Applied Economists Should Know.'' \emph{Metroeconomica}
+54 (2--3): 208--262.
+\item Felipe, J., and J.~S.~L. McCombie. 2013. \emph{The Aggregate
+Production Function and the Measurement of Technical Change: `Not Even
+Wrong'}. Cheltenham: Edward Elgar.
+\item Felipe, J., and J.~S.~L. McCombie. 2015. ``Can the Marginal
+Productivity Theory of Distribution be Tested?'' \emph{Review of
+Radical Political Economics} 47 (2): 274--291.
+\item Fisher, F.~M. 1971. ``Aggregate Production Functions and the
+Explanation of Wages: A Simulation Exercise.'' \emph{Review of Economics
+and Statistics} 53 (4): 305--320.
+\item Harcourt, G.~C. 1969. ``Some Cambridge Controversies in the Theory
+of Capital.'' \emph{Journal of Economic Literature} 7 (2): 369--405.
+\item Harsanyi, J.~C. 1959. ``A Bargaining Model for the Cooperative
+n-Person Game.'' In \emph{Contributions to the Theory of Games, Vol.~IV},
+edited by A.~W. Tucker and R.~D. Luce, 325--355. Princeton: Princeton
+University Press.
+\item Heckman, J.~J., and E.~Vytlacil. 2005. ``Structural Equations,
+Treatment Effects, and Econometric Policy Evaluation.'' \emph{Econometrica}
+73 (3): 669--738.
+\item Hester, D.~D. 1976. ``Estimation from Incomplete Samples.''
+Madison: University of Wisconsin, mimeograph.
+\item Imbens, G.~W., and J.~D. Angrist. 1994. ``Identification and
+Estimation of Local Average Treatment Effects.'' \emph{Econometrica} 62
+(2): 467--475.
+\item Mandler, M. 1999. \emph{Dilemmas in Economic Theory: Persisting
+Foundational Problems of Microeconomics}. New York: Oxford University
+Press.
+\item Manski, C.~F. 2003. \emph{Partial Identification of Probability
+Distributions}. New York: Springer.
+\item Owen, A.~B. 2014. ``Sobol' Indices and Shapley Value.''
+\emph{SIAM/ASA Journal on Uncertainty Quantification} 2 (1): 192--204.
+\item Robinson, J. 1953--54. ``The Production Function and the Theory of
+Capital.'' \emph{Review of Economic Studies} 21 (2): 81--106.
+\item Samuelson, P.~A. 1966. ``A Summing Up.'' \emph{Quarterly Journal
+of Economics} 80 (4): 568--583.
+\item Shaikh, A. 1974. ``Laws of Production and Laws of Algebra: The
+Humbug Production Function.'' \emph{Review of Economics and Statistics}
+56 (1): 115--120.
+\item Shapley, L.~S. 1953. ``A Value for n-Person Games.'' In
+\emph{Contributions to the Theory of Games, Vol.~II}, edited by H.~W.
+Kuhn and A.~W. Tucker, 307--317. Princeton: Princeton University Press.
+\item Sobol', I.~M. 2001. ``Global Sensitivity Indices for Nonlinear
+Mathematical Models and Their Monte Carlo Estimates.''
+\emph{Mathematics and Computers in Simulation} 55 (1--3): 271--280.
+\item Song, E., B.~L. Nelson, and J. Staum. 2016. ``Shapley Effects for
+Global Sensitivity Analysis: Theory and Computation.'' \emph{SIAM/ASA
+Journal on Uncertainty Quantification} 4 (1): 605--623.
+\item Sraffa, P. 1960. \emph{Production of Commodities by Means of
+Commodities: Prelude to a Critique of Economic Theory}. Cambridge:
+Cambridge University Press.
+\end{itemize}
+
+\end{document}

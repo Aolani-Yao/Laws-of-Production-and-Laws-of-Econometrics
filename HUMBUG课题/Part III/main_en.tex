@@ -1,0 +1,1320 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[UTF8]{ctex}
+\usepackage[a4paper, margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small}
+\usepackage{setspace}
+\usepackage{adjustbox}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=3pt}
+\onehalfspacing
+\setlength{\parskip}{0.35em}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue,
+    bookmarks=true,
+    bookmarksnumbered=true,
+    unicode=true
+]{hyperref}
+
+\newcommand{\mubar}{\bar{\mu}}
+\newcommand{\E}{\mathbb{E}}
+
+\begin{document}
+
+\hypersetup{
+    pdftitle={HUMBUG and Causal Inference: A Monte Carlo Identification Study of the Capital-Output Elasticity},
+    pdfauthor={Aolani Yao},
+    pdfsubject={Monte Carlo identification study},
+    pdfkeywords={capital-output elasticity, production function, Cambridge capital controversy, instrumental variables, difference in differences, regression discontinuity, observational equivalence}
+}
+
+% ---------- plain TeX title block ----------
+\begin{center}
+{\LARGE\bfseries HUMBUG and Causal Inference:}\\[6pt]
+{\LARGE\bfseries A Monte Carlo Identification Study of the Capital--Output Elasticity}\\[14pt]
+{\large Aolani Yao}\\[4pt]
+{\normalsize Simulation study report\quad$\cdot$\quad December 19, 2026}
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.6pt}
+\end{center}
+\vspace{4pt}
+
+\begin{center}
+\fbox{\parbox{0.94\textwidth}{\small
+\textbf{Abstract}~~Shaikh's (1974) HUMBUG critique showed that data forming
+the six letters ``HUMBUG'' in the $(\ln K/L,\ \ln Y/L)$ plane can still yield
+a well-fitting cross-sectional production-function regression. Goodness of
+fit is therefore not evidence for a production structure. This study extends
+the argument from goodness of fit to parameter identification. The target
+parameter is stated explicitly: the \emph{capital--output elasticity}
+$\alpha = \partial\ln(Y/L)/\partial\ln(K/L)$, not the marginal product of
+capital.
+
+The study has four parts, with 2{,}000 Monte Carlo replications per
+data-generating process (DGP). In each part, instrumental variables (IV),
+difference in differences (DID), and regression discontinuity (RDD) are
+applied in environments whose structure is known to the simulator and
+unobservable to the researcher. In the two DGPs without a production
+function, $\alpha$ is undefined and the comparison benchmark is the average
+intervention response set by the design, $\mubar = \E[\mu_i] = 0.30$. In the
+DGPs with a production function, $\mubar = \alpha$, so the two benchmarks
+coincide.
+
+Part I shows that each causal estimator recovers its own estimand to within
+Monte Carlo error. The estimands are the IV $\pi$-weighted average, the DID
+total policy effect, and the RDD fixed-bandwidth boundary local-linear
+response. Coverage of each procedure's own estimand is 0.9345--0.9680 across
+all 24 world-by-estimator rows. Coverage of the benchmark by nominal 95\%
+confidence intervals is 0--8\% in the two DGPs without a production function:
+letter outlines, and a latent common factor with a calibrated slope.
+Cross-sectional OLS coefficients are classified throughout as descriptive
+linear-projection parameters, not causal parameters.
+
+Part II decomposes the gap into five auxiliary assumptions: homogeneous
+capital, no capital--labor complementarity, homogeneous effects, fixed
+valuation prices, and the correct log-linear form. Each is individually
+necessary within this parameterized DGP, conditional on the other four.
+\emph{Observables can substitute for restrictions}: observing physical
+capital with known efficiency weights narrows the gap from $-0.149$ to
+$-0.086$ without imposing homogeneity. Adding labor as a control narrows it
+further, but labor is endogenous in this DGP, so those rungs are descriptive.
+
+Part III constructs an accounting-identity DGP from $Y \equiv wL + rK$
+itself: factor prices are set so that shares are exactly 0.30/0.70, with an
+identity residual of $4.4\times10^{-16}$. Under paired random seeds it
+generates data numerically identical to the neoclassical DGP. \emph{Relative
+to the information set used}, the technology reading and the
+distributive-share reading of the slope are observationally equivalent. No
+statistic computed from that information set distinguishes them.
+
+Part IV uses repeated paired cross-validation (50 repeats, 250 folds) to show that the
+production function holds no exclusive predictive advantage. It also shows
+that parameter stability across groups and levels of aggregation is neither
+necessary nor sufficient for a structural interpretation.
+
+The identified causal effects exist and are policy-relevant. But the
+conditions under which they equal the capital--output elasticity lie outside
+the identification assumptions of the designs and cannot be verified with the
+observables at hand.}}
+\end{center}
+\vspace{6pt}
+
+\section{Research Question, Objects, and Design}
+
+\subsection{The question}
+
+The proposition examined here has a clear scope. It does not question whether
+IV, DID, or RDD can identify causal effects of capital on output. It does not
+deny that changes in capital move output. The question is whether a
+successfully identified causal parameter is thereby the
+\emph{capital--output elasticity} of neoclassical production theory. The
+mapping at issue is between two objects.
+
+\begin{itemize}
+\item A \textbf{causal parameter}: the probability limit of an estimation
+procedure under its identification assumptions. It is defined for a specific
+intervention, a specific population of firms, and specific production
+conditions.
+\item A \textbf{theoretical target parameter} (the object of the critique):
+the aggregate capital--output elasticity of a production function
+$Y = F(K, L)$. It presupposes a \textbf{homogeneous and measurable} quantity
+of capital $K$, a stable technology set, and separability between inputs and
+other determinants of output.
+\end{itemize}
+
+The two objects coincide only under conditions that belong to the theory
+being tested. This is the classical problem of the Cambridge capital
+controversy. The aggregate quantity of capital is defined only through
+valuation, and valuation prices move with distribution (Robinson 1953--54;
+Sraffa 1960; Samuelson 1966; Harcourt 1969; Fisher 1971; Felipe and Fisher
+2003). The problem now reappears at the level of causal inference rather
+than cross-sectional fitting.
+
+\subsection{Elasticity, marginal product, marginal revenue product: three distinct objects}
+
+This distinction is maintained throughout. The regression of $\ln(Y/L)$ on
+$\ln(K/L)$ delivers, at best, an elasticity:
+\begin{equation}
+\alpha \;=\; \frac{\partial \ln(Y/L)}{\partial \ln(K/L)}
+\;\;\underset{\text{C--D}}{=}\;\;
+\frac{\partial \ln Y}{\partial \ln K},
+\qquad
+Y = A K^{\alpha} L^{1-\alpha} \;\Rightarrow\; \ln(Y/L) = \ln A + \alpha \ln(K/L).
+\label{eq:elasticity}
+\end{equation}
+The literature sometimes conflates three objects. This study keeps them
+distinct.
+
+\begin{table}[H]
+\centering\small
+\caption{Three distinct objects, kept distinct throughout}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lll}
+\toprule
+Object & Definition & Economic content \\
+\midrule
+Capital--output elasticity & $\partial\ln(Y/L)/\partial\ln(K/L)$ &
+capital up 1\%, output per worker up $\alpha$\% \\
+Marginal product of capital (MPK) & $\partial Y/\partial K = \alpha Y/K$ &
+output increment per unit of capital (physical units) \\
+Marginal revenue product of capital & $p\,\partial Y/\partial K$ &
+money value of the marginal unit \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+The Monte Carlo analysis uses per-worker logarithms throughout, with
+$k = \ln(K/L)$ and $q = \ln(Y/L)$. Notation is as follows.
+\textbf{$\alpha$ is reserved for the capital--output elasticity}, the
+theoretical object of equation \eqref{eq:elasticity}. It is defined only in
+DGPs that contain a production function. The response of firm $i$ to the
+interventions is $\mu_i$, with population mean
+\begin{equation}
+\mubar \;\equiv\; \E[\mu_i] \;=\; 0.30.
+\label{eq:mubar}
+\end{equation}
+This is the \emph{average intervention response} set by the experimental
+design. It serves as the Monte Carlo comparison benchmark. In the DGPs with
+a production function, the design sets $\mubar = \alpha$, so the two
+benchmarks coincide. In the processes without a production function,
+$\alpha$ is undefined, and the comparison is made against $\mubar$ only. The
+design value is $\mubar = 0.30$; in the heterogeneous glyph and common-factor
+worlds the realized $\E[\mu_i]$ is about $0.299$, because the size score is
+clipped at $\pm3$, and the simulator uses that realized population mean as
+the benchmark. The
+term ``marginal product of capital'' is used only when
+$\partial Y/\partial K$ itself is at issue. Under the Cambridge critique,
+the aggregate $K$ is precisely what fails there. Distinguishing the three
+objects sharpens the argument. The elasticity is the clearest of the three.
+If it cannot be reached from causal estimates without additional
+identification restrictions, the other two objects are farther still.
+
+\subsection{Why simulation}
+
+The proposition concerns a mapping that no single dataset can refute. An
+empirical result is compatible with both readings unless the data-generating
+mechanism is known. Simulation changes the epistemic position. The simulator
+specifies the true marginal response $\mu_i$ of every firm. It can therefore
+compute both the probability limit of every estimator and the comparison
+benchmark itself. The researcher inside the simulation observes only the
+observables and runs standard identification procedures. Any disagreement
+between the two is attributable to the mapping rather than to the code. Any
+DGP that reproduces all of the researcher's observables while violating the
+structural interpretation is a counterexample to the mapping. This is the
+logic of Shaikh (1974), transferred from the fit of a regression to the
+identification claims of causal designs.
+
+\subsection{The four-part design}
+
+\begin{table}[H]
+\centering\small
+\caption{Design overview}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+Part & Question & Methods \\
+\midrule
+I & What do IV / DID / RDD identify when all diagnostics pass? &
+four DGPs; one common set of designs; 2{,}000 Monte Carlo replications;
+two-way bias, MSE decomposition, coverage accounting, and a four-world
+factorial attribution \\
+II & How many auxiliary assumptions are needed before an identified causal
+coefficient can be read as the capital--output elasticity? &
+cumulative restrictions; single-removal necessity checks;
+information-substitution rungs \\
+III & Can observables distinguish a ``production-function'' process from an
+``accounting-identity'' process? &
+paired-seed observational equivalence relative to an explicit
+information set (four levels) \\
+IV & Does the production function have an advantage as a prediction tool? &
+repeated paired cross-validation over four models; parameter
+stability across groups and levels of aggregation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All experiments are implemented in a single executable notebook (NumPy /
+SciPy / pandas / matplotlib). All figure labels are in English. The report
+is accompanied by the full source code, the raw Monte Carlo draws
+(\texttt{mc\_raw.csv}), the ladder summary, and an Excel summary. Every
+number quoted below is reproducible from seed 2026.
+
+\subsection{Computational conventions}
+
+Confidence intervals are constructed as follows. Cross-sectional OLS and 2SLS
+use White heteroskedasticity-robust sandwich variances without clustering,
+since observations are independent draws. For DID and the placebo test, the
+two-way fixed-effects estimator is applied after two-way demeaning, with
+standard errors \emph{clustered by firm},
+\begin{equation}
+\widehat{\mathrm{Var}}(\hat\theta) \;=\;
+\frac{c\,\sum_i \bigl(\sum_t \tilde D_{it}\,\hat u_{it}\bigr)^2}
+{\bigl(\sum_{i,t} \tilde D_{it}^2\bigr)^{2}},
+\qquad
+c = \frac{G}{G-1}\cdot\frac{NT-1}{NT-2},
+\label{eq:cluster}
+\end{equation}
+where $G = 400$ firms and $NT = 1{,}600$. This absorbs firm-level serial
+correlation over the four periods. Any $t$-test uses $G - 1$ degrees of
+freedom. The denominator of the DID ratio
+$\hat\theta/\widehat{\Delta K}$ is itself an estimator. Its standard error is
+the delta-method error using the full cluster covariance of $(\hat\theta,
+\widehat{\Delta K})$. For RDD, use heteroskedasticity-robust variances for
+the local-linear 2SLS inside the window. The main bandwidth is $h = 1.0$.
+Results are reported across the bandwidth grid
+$h \in \{0.5, 1.0, 1.5, 2.0\}$, so that bandwidth uncertainty is visible.
+
+Monte Carlo summaries use 2{,}000 replications. A coverage estimate of 0.95
+therefore carries a standard error of about 0.005. Differences of one
+percentage point in coverage are within Monte Carlo noise. Bias is reported
+twice: against the benchmark $\mubar$ and against each estimator's own
+probability limit. The decomposition
+$\mathrm{MSE} = \mathrm{Bias}^2 + \mathrm{Var}$ keeps sampling variation and
+systematic distance separately visible.
+
+\section{Part I: What the Three Designs Identify}
+
+\subsection{Four data-generating processes}
+
+\textbf{The HUMBUG process.} The $(k, q)$ cross-section is drawn from the
+vector glyph outlines of the word ``HUMBUG'' (bold serif, uniform arc-length
+sampling, about 2{,}600 points), following Shaikh (1974). Two variants are
+used. In the \emph{upright} variant, the cross-sectional regression fits
+poorly ($\hat\beta \approx -0.0003$, $R^2 \approx 4.8\times10^{-6}$). In the
+\emph{tilted} variant, the same letters are vertically compressed (factor
+0.35) and sheared along the fitted direction ($\tau = 0.35$). The fit is
+close:
+$\hat\beta \approx 0.10$, $R^2 \approx 0.97$. Neither variant contains a
+production function. The difference between them is a property of the letter
+geometry. Firms' true responses to the interventions are heterogeneous:
+\begin{equation}
+\mu_i \;=\; \mubar + a_c c_i + a_s s_i + a_q (s_i^2 - 1) + e_i,
+\qquad \E[\mu_i] = \mubar = 0.30,
+\label{eq:mu}
+\end{equation}
+where $c_i$ is an unobserved credit constraint and $s_i$ is firm size. With
+the size score clipped at $\pm3$, the realized $\E[\mu_i]$ is $0.299$; the
+simulator uses the realized population mean as the benchmark. In this
+process the structural elasticity $\alpha$ is undefined.
+
+\textbf{The common-factor (trend) process.} A second mechanism generates a
+well-fitting ``elasticity''. It is closer to the statistical texture of real
+data than letter outlines. It is included so that the argument does not rest
+on one visually striking case. In the baseline cross-section a latent
+capability factor $z_i$ drives both variables:
+\begin{equation}
+k_i = 2.9 + b_k z_i + u^k_i,
+\qquad
+q_i = a + 0.30\, b_k\, z_i + u^q_i,
+\qquad b_k = 0.35,
+\label{eq:trend}
+\end{equation}
+with small idiosyncratic terms ($\sigma_{uk} = 0.05$, $\sigma_{uq} = 0.01$).
+On the baseline cross-section, the co-movement of $k$ and $q$ is driven by
+the capability factor. No cross-sectional relation is open to structural
+interpretation, and $\alpha$ is undefined. The interventions nonetheless
+induce output responses $\mu_i \Delta k_i$, with $\mu_i$ specified as in
+\eqref{eq:mu}. The IV experiment therefore measures a real intervention
+response. The regression fits with $R^2 \approx 0.97$. The slope is
+\emph{calibrated} by the factor loadings to lie near 0.30; it realizes
+$\approx 0.294$. This engineered closeness carries its own methodological
+lesson. A standard error of 0.0015 makes the descriptive coefficient
+detectably different from $\mubar$ in almost every draw: its nominal 95\%
+interval covers $\mubar$ only 5\% of the time. Closeness by calibration is
+not identification.
+
+\textbf{The neoclassical process.} A true Cobb--Douglas process:
+$q_0 = -0.20 + \alpha k_0 + \varepsilon$, with $\mu_i = \alpha = 0.30$ for
+every firm. Thus $\mubar = \alpha$, and the two benchmarks coincide. This is
+the benchmark in which the tested theory is true. It verifies the code and
+isolates what changes when the theory is false.
+
+\textbf{The accounting-identity process.} Output is \emph{constructed} from
+the value-added identity rather than merely labeled by it. With $L$
+normalized to one,
+\begin{equation}
+Y \;\equiv\; wL + rK,
+\qquad
+s_\pi = \frac{rK}{Y}, \qquad 1 - s_\pi = \frac{wL}{Y}.
+\label{eq:identity}
+\end{equation}
+Given $k$ and the shock $\varepsilon$, set $Y = \exp(q)$ with
+$q = -0.20 + s_\pi k + \varepsilon$. Construct factor prices
+\emph{residually}:
+\begin{equation}
+r_i = s_\pi\, \frac{Y_i}{K_i},
+\qquad
+w_i = (1 - s_\pi)\, \frac{Y_i}{L_i},
+\qquad s_\pi = 0.30.
+\label{eq:prices}
+\end{equation}
+Then $w_i L_i + r_i K_i = Y_i$ holds by arithmetic, with maximum residual
+across firms $4.4 \times 10^{-16}$. The profit share is exactly 0.30 and the
+wage share exactly 0.70. Because the shares are constant along the
+cross-section, the implied cross-sectional relation for output per worker is
+exactly
+\begin{equation}
+q_i \;=\; \ln w_i - \ln(1 - s_\pi) \;=\; s_\pi k_i + \ln r_i - \ln s_\pi,
+\qquad
+\frac{\partial q}{\partial k}\Big|_{\text{shares fixed}} = s_\pi.
+\label{eq:identity-law}
+\end{equation}
+This is the mechanism Felipe and McCombie (2013, ch.~2) use to explain the
+empirical success of Cobb--Douglas regressions. The ``elasticity'' is a
+distributive share. It co-moves with capital intensity because factor prices
+adjust along the cross-section: $r = s_\pi Y/K$ falls and $w$ rises as $k$
+rises. The random-number stream is identical to the neoclassical process.
+Under paired seeds the two processes therefore generate \emph{numerically
+identical} data. The two processes share the information set. The
+disagreement lies in the level-4 mechanism, discussed in Part III.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_worlds.png}
+\caption{Five cross-sections and their OLS fits. (a) Upright glyph data: the
+production-function regression fits poorly. (b) The same letters, tilted: a
+close fit with $R^2 \approx 0.97$. High goodness of fit carries no structural
+content. (c) Common-factor process: no production function anywhere, yet the
+fit is close, with a slope calibrated to lie near 0.30. (d)--(e)
+Neoclassical and identity processes, numerically identical under paired
+seeds (Part III).}
+\label{fig:worlds}
+\end{figure}
+
+\subsection{The set of designs}
+
+In each DGP the researcher applies three designs. Every diagnostic of each
+design passes by construction.
+
+\textbf{Experiment 1: instrumental variables.} A credit-supply instrument
+$Z_i$ shifts investment. The first stage is
+$k_i = k_{0i} + \pi_i Z_i + v_i$ with compliance strength
+$\pi_i = 0.15 + 0.55\,\Phi(0.9\,c_i) > 0$, monotone in the credit
+constraint. The structural equation is
+$q_i = q_{0i} + \mu_i \Delta k_i + \delta Z_i + e_i$. In the
+\emph{exclusion-valid} arm, $\delta = 0$. In the \emph{exclusion-violating}
+arm, $\delta = 0.08$ (a financing-cost channel, a plausible exclusion
+violation). The researcher runs just-identified 2SLS. With heterogeneous
+$\mu_i$, the probability limits of the Wald estimator are
+\begin{equation}
+\operatorname{plim} \hat\beta_{2SLS}^{\text{valid}} \;=\;
+\frac{\E[\mu_i \pi_i]}{\E[\pi_i]},
+\qquad
+\operatorname{plim} \hat\beta_{2SLS}^{\text{viol.}} \;=\;
+\frac{\E[\mu_i \pi_i] + \delta}{\E[\pi_i]}.
+\label{eq:iv-plim}
+\end{equation}
+The first is a $\pi$-weighted average response. Because $Z$ is continuous
+here, it is not literally the binary-instrument LATE of Imbens and Angrist
+(1994); it shares the complier-weighting logic of that literature and of
+Heckman and Vytlacil (2005). The second is a mixture with the direct
+channel. Neither equals $\mubar$. The
+first-stage $F$ statistic tests instrument strength only. It carries no
+evidence about the exclusion restriction. The exclusion-violating arm has an
+equally strong first stage. Its confidence interval is calibrated around a
+parameter that is not a response to capital.
+
+\textbf{Experiment 2: difference in differences.} An investment-subsidy
+panel for small firms ($s < 0$): 400 firms, 4 periods. Parallel trends hold
+by construction through common time effects $\tau_t$. The policy moves
+treated capital by $\Delta k_i = \Delta k + \nu_{it}$, with
+$\Delta k = 0.25$ and small implementation noise $\nu$. It also carries a
+direct channel $\varphi = 0.03$: relaxed financing constraints, technology
+choice, competitive position. TWFE identifies the total policy effect.
+Dividing by the capital DID gives, in general,
+\begin{equation}
+\theta \;=\; \E[\mu_i \Delta k_i \mid Treat] + \varphi,
+\qquad
+\frac{\theta}{\E[\Delta k_i \mid Treat]}
+\;=\;
+\underbrace{\frac{\E[\mu_i \Delta k_i \mid Treat]}{\E[\Delta k_i \mid
+Treat]}}_{\text{capital-change-weighted response}}
+\;+\;
+\frac{\varphi}{\E[\Delta k_i \mid Treat]}.
+\label{eq:did}
+\end{equation}
+This is a capital-change-\emph{weighted} treated-group response plus a
+direct-effect term. In general it is neither the arithmetic treated-group
+mean nor the population average. In this process $\nu_{it} \perp \mu_i$, so
+the weight collapses to the arithmetic mean. The estimand is
+$\E[\mu|Treat] + \varphi/\Delta k$. If implementation costs were correlated
+with $\mu_i$, it would remain a weighted average, still distinct from
+$\mubar$ and from the unweighted treated mean. Two points deserve emphasis.
+First, \emph{parallel trends support identification of the policy effect, not
+its decomposition}. The subsidy may simultaneously change financing
+constraints, technology choice, production organization, labor allocation,
+and competitive position. Nothing in the design attributes the total effect
+to the capital channel. Second, the placebo test on the pre-periods checks
+the pre-trend condition. It is a diagnostic for the first claim and provides
+no evidence on the second.
+
+\textbf{Experiment 3: regression discontinuity.} A sharp subsidy at the
+firm-size threshold $s^* = 0$ raises capital by $\gamma = 0.30$. Continuity
+of the conditional expectation of \emph{potential outcomes} in $s$ holds by
+construction. Within the window $|s| \le h$, the researcher uses the
+threshold indicator $D$ as an instrument for $k$, with side-specific
+local-linear slopes. This step bundles two claims that must be separated.
+Continuity at the threshold identifies the \emph{policy} treatment effect,
+i.e., the jump in $q$ at $s^*$ attributable to the subsidy. Using $D$ as an
+instrument for capital to identify a \emph{capital} response requires an
+additional exclusion restriction: the subsidy affects output only through
+capital. If $Y = F(K,L) + \delta D + \varepsilon$ with $\delta \ne 0$, the
+ratio $J_q/J_k$ is no longer a capital elasticity. Every standard RDD
+diagnostic is still satisfied. Experiment 1's exclusion-violating arm shows
+exactly this failure mode. In the RDD experiment, $\delta = 0$ holds
+\emph{by construction}. That is an assumption of the design, not a corollary
+of continuity. At the fixed bandwidth $h=1$ used in the main battery, the
+probability limit of the local-linear 2SLS is a boundary local-linear
+projection over the window, not the $h\to0$ point limit $\mu(0)$. In the
+curved glyph and common-factor worlds that fixed-$h$ limit is $0.127$,
+whereas $\mu(0)=0.15$. The bandwidth profile approaches 0.15 as the window
+narrows (the humbug mean is 0.152 at $h=0.5$), at the cost of much greater
+variance. The Monte Carlo results below therefore assess coverage of each
+estimate against its own fixed-$h$ limit, and report distance from
+$\mu(0)$ separately.
+
+In the pseudo-cutoff scan ($s^* \in [-2, 2]$, the same shocks), the local
+estimate for interior cutoffs $|s^*| \le 1$ moves with the cutoff and tracks
+the local heterogeneity curve. The extreme cutoffs $|s^*|\ge 1.5$ are
+numerically unstable (the Monte Carlo SD at the tails ranges from 0.38 to
+34.5, with means of 2.11 and 2.63 at $s^*=\pm2$) and are not used to trace a
+curve. The scan shows that a local estimate cannot be extrapolated without
+additional assumptions. Here the assumption is constancy of $\E[\mu|s]$. The
+scan does not by itself establish that no population parameter is available
+for extrapolation. A flatter response curve would make local-to-global
+extrapolation innocuous, and flatness is testable only within the available
+bandwidths.
+
+\subsection{A representative draw: seven procedures, two parameter classes}
+
+Table \ref{tab:single} reports one representative draw in the HUMBUG process
+(seed 2026). Every diagnostic passes. The first-stage $F$ is 477. The
+placebo estimate is $-0.0024$ (SE 0.0029). The RDD jumps are large relative
+to their windows ($J_k \approx 0.35$, $J_q \approx 0.05$). For the RDD row,
+the simulator's own probability limit is the fixed-$h=1$ boundary projection
+of $0.1270$, distinct from the point target $\E[\mu\mid s=0]=0.1500$. The
+seven rows fall into two classes. The four \emph{causal} rows estimate intervention
+effects under the designs' assumptions and land within Monte Carlo error of
+their own probability limits. The three \emph{descriptive} rows are
+linear-projection parameters: the best linear predictor of $q$ given $k$, in
+the cross-section and in the panel. Their population analogue,
+$\mathrm{Cov}(k,q)/\mathrm{Var}(k)$, is not consistent for any particular
+causal object. In the glyph process it is the projection slope of letter
+outlines. If all are read under a single label as ``the'' elasticity, these
+numbers span 0.10 to 0.59 around the benchmark $\mubar = 0.29$. Each number
+is valid once named after its own estimand.
+
+\begin{table}[H]
+\centering\small
+\caption{One draw, HUMBUG process (seed 2026): seven conventional
+procedures, one joint distribution. ``Estimand'' is each procedure's own
+probability limit, computed by the simulator. For the descriptive rows the
+estimand is the corresponding population projection slope.}
+\label{tab:single}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llccclc}
+\toprule
+Procedure & Class & Estimate & SE & Estimand & Estimand, in words & Bias vs $\mubar$ \\
+\midrule
+Baseline OLS (cross-section) & descriptive & 0.1043 & 0.0006 & 0.1060 &
+projection slope $\mathrm{Cov}(k,q)/\mathrm{Var}(k)$ & $-0.19$ \\
+OLS (IV sample) & descriptive & 0.2594 & 0.0093 & 0.2365 & in-sample projection slope & $-0.03$ \\
+2SLS, exclusion-valid instrument & causal & 0.3960 & 0.0248 & 0.3616 &
+$\E[\mu\pi]/\E[\pi]$, complier-weighted & $+0.11$ \\
+2SLS, exclusion-violating instrument & causal & 0.5875 & 0.0286 & 0.5479 &
+complier mean $+ \delta/\E[\pi]$ & $+0.30$ \\
+DID ratio $\hat\theta/\widehat{\Delta K}$ & causal & 0.4538 & 0.0254$^{a}$ & 0.4565 &
+policy-weighted response & $+0.16$ \\
+FE production regression & descriptive & 0.4515 & 0.0263 & 0.4916$^{b}$ &
+panel projection slope & $+0.16$ \\
+RDD local estimate ($s^* = 0$) & causal & 0.1478 & 0.0202 & 0.1270 &
+fixed $h{=}1$ local-linear projection & $-0.14$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\\[2pt]
+{\footnotesize $^{a}$ Delta-method SE, incorporating the estimation
+uncertainty of the denominator; treating $\widehat{\Delta K}$ as known gives
+0.0256. $^{b}$ The estimand of the FE row is its own panel projection limit
+(0.4916), not the probability limit of the DID ratio (0.4565).}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig9_answers.png}
+\caption{Several estimands, one data-generating process. Seven procedures
+with 95\% confidence intervals. Dots are point estimates, crosses are the
+procedures' own estimands, the dashed line is the benchmark $\mubar$. The
+estimates differ from each other by far more than their standard errors, and
+each interval covers its own estimand.}
+\label{fig:answers}
+\end{figure}
+
+\subsection{Monte Carlo accounting: two-way bias, MSE, and coverage}
+
+Table \ref{tab:mc} summarizes 2{,}000 replications per process with three
+accountings: bias against the benchmark $\mubar$; bias against the
+estimator's own probability limit; and the MSE decomposition. Two own
+estimands deserve emphasis. The FE row is a descriptive panel projection
+slope with its own probability limit (0.4916 in humbug, 0.4904 in common
+factor, 0.4113 in neoclassical, 0.4120 in identity), not the DID ratio. The
+RDD row's own estimand is the fixed-$h=1$ boundary projection (0.1270 in the
+curved worlds), not $\mu(0)=0.15$. Against its
+own estimand, each procedure is calibrated: across all 24
+world-by-estimator rows (the identity rows are omitted from the table and
+discussed below), nominal 95\% intervals cover the own probability limit
+0.9345--0.9680 of the time. In the two processes without a production
+function, the four causal estimators are consistent for their own estimands
+(bias $\le 0.03$). Their distance from the benchmark is large and of every
+sign: in the glyph process, cross-sectional OLS at $-0.19$,
+exclusion-violating IV at $+0.26$, the DID ratio at $+0.20$, RDD at
+$-0.17$. Nominal 95\% intervals cover the benchmark at 0--8\% in the glyph
+process and 0--5\% in the common-factor process. In the neoclassical and
+identity processes $\mubar = \alpha$. The same code recovers $\alpha = 0.30$
+with coverage 0.94--0.96 for the three procedures whose estimands coincide
+with it. The identity process has its own rows in the notebook; its coverage
+of its own estimand ranges from 0.9445 to 0.9575, and the paired-seed
+equivalence is reported in Table \ref{tab:equiv}.
+
+\begin{table}[H]
+\centering\small
+\caption{Monte Carlo summary (2{,}000 replications): two-way bias, MSE, and
+95\% CI coverage of the benchmark $\mubar$ and of the estimator's own
+probability limit. For the descriptive rows the estimand is the
+corresponding population projection limit.}
+\label{tab:mc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllccccccc}
+\toprule
+Process & Estimator & Class & Mean & SD & Bias vs $\mubar$ & Bias vs own &
+$\mathrm{MSE}|\mubar$ & \multicolumn{2}{c}{95\% CI coverage} \\
+\midrule
+Glyph & baseline OLS & descriptive & 0.106 & 0.001 & $-0.193$ & $+0.000$ & 0.037 & 0.000 & 0.945 \\
+Glyph & 2SLS exclusion-valid & causal & 0.369 & 0.023 & $+0.070$ & $+0.001$ & 0.005 & 0.077 & 0.947 \\
+Glyph & 2SLS exclusion-violating & causal & 0.558 & 0.027 & $+0.259$ & $+0.001$ & 0.067 & 0.000 & 0.945 \\
+Glyph & DID ratio & causal & 0.498 & 0.025 & $+0.199$ & $-0.001$ & 0.040 & 0.000 & 0.950 \\
+Glyph & FE production regression & descriptive & 0.490 & 0.026 & $+0.190$ & $-0.002$ & 0.037 & 0.000 & 0.949 \\
+Glyph & RDD local & causal & 0.129 & 0.027 & $-0.170$ & $+0.002$ & 0.030 & 0.012 & 0.968 \\
+\addlinespace
+Common & baseline OLS & descriptive & 0.294 & 0.002 & $-0.005$ & $-0.000$ & 0.000 & 0.051 & 0.944 \\
+Common & 2SLS exclusion-valid & causal & 0.369 & 0.020 & $+0.069$ & $+0.000$ & 0.005 & 0.025 & 0.938 \\
+Common & 2SLS exclusion-violating & causal & 0.557 & 0.020 & $+0.258$ & $+0.001$ & 0.067 & 0.000 & 0.935 \\
+Common & DID ratio & causal & 0.499 & 0.026 & $+0.200$ & $+0.000$ & 0.040 & 0.000 & 0.941 \\
+Common & FE production regression & descriptive & 0.491 & 0.027 & $+0.192$ & $+0.000$ & 0.038 & 0.000 & 0.941 \\
+Common & RDD local & causal & 0.122 & 0.040 & $-0.178$ & $-0.006$ & 0.033 & 0.000 & 0.955 \\
+\addlinespace
+Neoclassical & baseline OLS & descriptive & 0.300 & 0.001 & $-0.000$ & $-0.000$ & 0.000 & 0.948 & 0.948 \\
+Neoclassical & 2SLS exclusion-valid & causal & 0.300 & 0.002 & $+0.000$ & $+0.000$ & 0.000 & 0.946 & 0.946 \\
+Neoclassical & 2SLS exclusion-violating & causal & 0.488 & 0.007 & $+0.188$ & $+0.000$ & 0.035 & 0.000 & 0.944 \\
+Neoclassical & DID ratio & causal & 0.420 & 0.008 & $+0.120$ & $-0.000$ & 0.014 & 0.000 & 0.943 \\
+Neoclassical & FE production regression & descriptive & 0.411 & 0.008 & $+0.111$ & $+0.000$ & 0.012 & 0.000 & 0.950 \\
+Neoclassical & RDD local & causal & 0.300 & 0.010 & $+0.000$ & $+0.000$ & 0.000 & 0.956 & 0.956 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\\[2pt]
+{\footnotesize Notes. Each estimator's nominal 95\% confidence interval is
+constructed for its own probability limit. Over all 24 world-by-estimator
+rows (including the accounting-identity rows omitted above), Monte Carlo
+coverage of that limit is 0.9345--0.9680: the lowest entry is the
+common-factor exclusion-violating IV row and the highest is the humbug
+$h=1$ RDD row. The intervals are therefore calibrated. The low coverage of
+$\mubar$ is the consequence of reading an estimate as the benchmark. For the
+RDD rows the own estimand is the fixed-$h=1$ boundary projection (0.1270 in
+the curved worlds); coverage of the $h\to0$ point target $\mu(0)=0.15$ is
+0.793 in humbug and 0.981 in common factor, reflecting smoothing bias and
+interval width. In the neoclassical and identity processes $\mubar = \alpha$,
+so coverage of $\mubar$ is coverage of the capital--output elasticity.}
+\end{table}
+
+Two remarks on the RDD rows. Their own estimand is the fixed-$h=1$ boundary
+projection (0.1270 in the curved worlds), not the $h\to0$ point target
+$0.15$. The estimate is downward biased relative to that point target by
+0.021 in humbug and 0.028 in common factor; its coverage of the point target
+is 0.793 in humbug and 0.981 in common factor, where the wider intervals
+mask the bias. The contrast between 0.793 and the 0.968 coverage of the
+fixed-$h$ limit is a change of benchmark, not a failure of the interval.
+
+Four points follow from Table \ref{tab:mc}. First, exclusion-violating IV
+and the DID ratio fail to equal $\alpha$ in the \emph{neoclassical} process
+as well. Even where a true production function exists, a violated exclusion
+restriction or a policy with direct channels moves the estimand away from
+the elasticity. There is nothing wrong with the estimation procedures. The
+problem lies in reading their output as the elasticity. Second, the
+descriptive OLS row of the common-factor process is the only row whose mean
+sits near 0.30 in a process without a production function. This is due to
+\emph{calibration} of the factor loadings. Its nominal coverage is still
+only 5\%, because the tiny standard error detects the 0.005 calibration
+difference. Closeness by calibration is not identification, and the level of
+coverage carries no structural content. It reflects only the distance
+between the parameter the interval is built for and the benchmark. Third, in
+the neoclassical process the DID ratio identifies 0.420 and the FE row
+0.411 rather than $\alpha$. A design can be internally valid and still
+answer a different question than the one the production-function reading
+asks. Fourth, the MSE
+column makes the decomposition explicit. In the glyph process almost all of
+each causal estimator's MSE against the benchmark is squared bias (systematic
+distance) rather than variance. The procedures are precise about
+\emph{some other object}, and that object is not what the theory asks about.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_iv.png}
+\caption{Experiment 1 (IV), HUMBUG process. (a) First stage: $F = 477$.
+(b) One draw: OLS and exclusion-valid/violating 2SLS against the benchmark
+(dashed), the complier mean (dotted), and the exclusion-violating estimand
+(dash-dot). (c) Monte Carlo distributions over 2{,}000 replications.}
+\label{fig:iv}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig3_did.png}
+\caption{Experiment 2 (DID), HUMBUG process. (a) Parallel trends by
+construction, with the true decomposition of the ATT. (b) Placebo, ATT, FE
+regression, and the implied ratio: the ratio estimand (dash-dot) is neither
+$\mubar$ (dashed) nor the treated-group mean (dotted). (c) Monte Carlo
+distributions. Cluster-robust SEs; the DID-ratio SE uses the delta method.}
+\label{fig:did}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig4_rdd.png}
+\caption{Experiment 3 (RDD), HUMBUG process. (a)--(b) Binned capital and
+output with local-linear fits. (c) Pseudo-cutoff scan: for interior cutoffs
+$|s^*|\le 1$ the estimate tracks the local heterogeneity $\E[\mu|s]$; the
+extreme cutoffs are numerically unstable and are not used to trace a curve.
+The local number moves with the policy threshold, and extrapolation requires
+additional assumptions. (d)
+Extrapolating the local estimate to an aggregate capital increase
+understates the aggregate response by 49\%.}
+\label{fig:rdd}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_mc_summary.png}
+\caption{Monte Carlo distributions of five estimators across the four
+DGPs (boxes: interquartile ranges; dashes: $\mubar$; crosses: own
+estimands; for RDD the own estimand is the fixed-$h=1$ boundary projection).
+In the neoclassical and identity processes the estimands of OLS,
+exclusion-valid IV, and RDD coincide with $\alpha$ and the
+distributions center on it. In the two processes without a production
+function they do not.}
+\label{fig:mc}
+\end{figure}
+
+\subsection{Factorial attribution: what moves an estimate away from the target}
+
+The battery stacks several differences at once: the estimand of each design,
+effect heterogeneity, treated-group selection, direct policy channels,
+exclusion violations, and the absence of a production function in two
+worlds. A four-world factorial separates them. All four baseline worlds are
+crossed with homogeneous ($\mu_i = 0.30$ for all $i$), orthogonally
+heterogeneous, and correlated heterogeneous effects; with clean and
+exclusion-violating IV arms ($\delta = 0$ versus $0.08$); with DID direct
+channels ($\varphi = 0$ versus $0.03$); and with flat instead of curved RDD
+response shapes. Table \ref{tab:fact} reports selected cells.
+
+\begin{table}[H]
+\centering\small
+\caption{Selected cells of the four-world factorial (2{,}000 replications per
+cell): Monte Carlo mean of the estimator. Target: $\alpha = 0.30$ for the IV
+and DID cells; the own fixed-$h=1$ limit ($0.127$ for the curved RDD shape,
+$0.300$ for the flat shape) for the RDD cells.}
+\label{tab:fact}
+\begin{tabular}{lcccc}
+\toprule
+Design and factor setting & Glyph & Common factor & Neoclassical & Identity \\
+\midrule
+IV, homogeneous, clean & 0.3003 & 0.3000 & 0.3000 & 0.3000 \\
+IV, correlated heterogeneous, clean & 0.3679 & 0.3693 & 0.3684 & 0.3678 \\
+IV, homogeneous, exclusion-violating & 0.4888 & 0.4885 & 0.4885 & 0.4884 \\
+IV, correlated heterogeneous, exclusion-violating & 0.5573 & 0.5567 & 0.5560 & 0.5570 \\
+\addlinespace
+DID, homogeneous, no direct channel & 0.2999 & 0.3000 & 0.3002 & 0.2998 \\
+DID, homogeneous, direct channel $0.03$ & 0.4199 & 0.4201 & 0.4202 & 0.4200 \\
+DID, orthogonal heterogeneous, no direct channel & 0.3791 & 0.3787 & 0.3794 & 0.3793 \\
+DID, correlated heterogeneous, direct channel $0.03$ & 0.4992 & 0.4994 & 0.4984 & 0.4994 \\
+\addlinespace
+RDD, flat response shape & 0.3155 & 0.3000 & 0.2999 & 0.2999 \\
+RDD, curved response shape & 0.1283 & 0.1218 & 0.1219 & 0.1219 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three findings follow. First, with homogeneous effects and a clean
+instrument, 2SLS recovers $0.300$ in all four worlds, including the glyph
+world ($0.3003$). The absence of a production function does not by itself
+move the estimate away from the target. Second, correlated heterogeneous
+effects raise 2SLS to $0.368$--$0.369$ in every world (about $+0.068$);
+treated-group selection raises the DID ratio to $0.379$ (about $+0.079$);
+the direct channel adds $0.120$; and an exclusion violation adds $0.188$.
+Third, for the RDD cells the relevant fixed-$h$ target is $0.127$ for the
+curved shape (estimates $0.122$--$0.128$) and $0.300$ for the flat shape;
+the humbug flat cell is $0.3155$, a finite-sample bias at $n=1{,}200$ that
+disappears at larger $n$. The distance between an estimate and the target is
+therefore a property of the estimand's composition, not of the absence of a
+production function by itself. The correct claim is that the designs'
+estimands \emph{need not} equal the target, not that they never do.
+
+\section{Part II: The Ladder of Auxiliary Assumptions}
+
+Part I leaves a constructive question. Given that IV, DID, and RDD identify
+objects other than the benchmark, \emph{how many auxiliary assumptions} are
+needed before their output can be read as the capital--output elasticity?
+The Cambridge capital controversy answers at the level of theory. The
+aggregate elasticity is defined only under restrictions: a homogeneous,
+measurable quantity of capital, given factor prices, separable technology.
+These restrictions are part of the theory itself (Robinson 1953--54; Sraffa
+1960; Fisher 1971). Part II makes the answer operational and distinguishes
+two senses of ``necessity''.
+
+\subsection{Design}
+
+A population of 800 firms faces a credit-supply shock $Z_i$. The researcher
+runs 2SLS of output on value-measured capital $k_i$ with $Z_i$ as the
+instrument. The DGP contains exactly the five features that production
+theory must rule out. Each has a literature reference:
+
+\begin{enumerate}
+\item \textbf{Heterogeneous capital} ($M = 2$ equipment types with efficiency
+weights $\lambda_m$ and valuation prices $\pi_m$). The \emph{quantity} of
+capital exists only as a value aggregate. The measured response of $k$
+therefore mixes technical change with relative-price movements. This is the
+capital aggregation problem (Robinson 1953--54; Fisher 1971; Felipe and
+Fisher 2003).
+\item \textbf{Joint factor adjustment with capital--labor complementarity}
+($\rho > 0$). Labor co-moves with the same shock and with the firm's
+investment response. Marginal responses depend on the labor input.
+\item \textbf{Heterogeneous effects} ($a_c \ne 0$ or $\sigma_\eta > 0$).
+Marginal responses vary with the credit constraint $c_i$, which also
+determines compliance. This is the LATE-versus-population distinction of
+Imbens and Angrist (1994) and Heckman and Vytlacil (2005).
+\item \textbf{Valuation prices that move with the credit cycle} ($\chi > 0$).
+Equipment prices rise when credit expands, so measured capital grows without
+any physical change.
+\item \textbf{Curvature} ($\gamma \ne 0$). The response multiplier
+$m_i = 1 + 3\gamma(\kappa_{0i} - \bar\kappa)^2$ varies with the effective
+capital level. No single constant elasticity exists.
+\end{enumerate}
+
+The ladder imposes one restriction per rung, cumulatively: R1 homogeneous
+capital; R2 no complementarity; R3 homogeneous effects; R4 fixed valuation
+prices; R5 the correct log-linear form. At R5 the imposed structure is
+log-linear, with capital--output elasticity $\alpha = 0.30$. This is the
+ladder's target. The $\E[\mu m]$ column reports the average intervention
+response at each rung. The first stage is strong at every rung (median $F$
+261--390). Identification therefore succeeds at every rung. What changes is
+whether the estimand is the target.
+
+\begin{table}[H]
+\centering\small
+\caption{Cumulative restrictions (2{,}000 replications per rung):
+instrumented coefficient against the target $\alpha = 0.30$}
+\label{tab:ladder}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} llccccc@{}}
+\toprule
+Rung & Restrictions added & $\hat\beta$ (MC mean) & 95\% MC range & $\E[\mu m]$ &
+Gap vs $\alpha$ & CI covers $\alpha$ \\
+\midrule
+R0 & none (baseline) & 0.151 & [0.113, 0.190] & 0.284 & $-0.149$ & 0.000 \\
+R1 & homogeneous capital & 0.175 & [0.134, 0.214] & 0.270 & $-0.126$ & 0.000 \\
+R2 & + no K--L complementarity & 0.210 & [0.185, 0.239] & 0.270 & $-0.090$ & 0.001 \\
+R3 & + homogeneous effects & 0.237 & [0.211, 0.265] & 0.270 & $-0.063$ & 0.015 \\
+R4 & + fixed valuation prices & 0.271 & [0.238, 0.307] & 0.270 & $-0.030$ & 0.569 \\
+R5 & + log-linear form & 0.301 & [0.267, 0.340] & 0.300 & $+0.001$ & 0.952 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Necessity, in two senses}
+
+The necessity check in Table \ref{tab:removal} starts from the full
+restriction set and removes one restriction at a time. \emph{Within this
+parameterized DGP} every restriction is individually necessary, conditional
+on the other four. Removing any one reopens a gap of $-0.029$ to $-0.044$
+(R5 is $-0.0295$, R2 is $-0.0443$), and the coverage of $\alpha$ falls to
+0.32--0.61. This does not exhaust every possible subset of restrictions, nor
+does it claim that all five are jointly necessary under every alternative
+DGP.
+
+\begin{table}[H]
+\centering\small
+\caption{Single-removal necessity check (2{,}000 replications), within this
+DGP}
+\label{tab:removal}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lccc@{}}
+\toprule
+Restriction removed & $\hat\beta$ & Gap vs $\alpha$ & CI covers $\alpha$ \\
+\midrule
+homogeneous capital (back to $M = 2$) & 0.264 & $-0.036$ & 0.606 \\
+no complementarity ($\rho$ restored) & 0.256 & $-0.044$ & 0.494 \\
+homogeneous effects ($a_c, \sigma_\eta$ restored) & 0.267 & $-0.033$ & 0.544 \\
+fixed valuation prices ($\chi, \sigma_\nu$ restored) & 0.264 & $-0.036$ & 0.318 \\
+log-linear form ($\gamma$ restored) & 0.271 & $-0.029$ & 0.569 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+This is necessity in the \emph{first sense}: within this process, each
+restriction is indispensable for the 2SLS coefficient to equal the target.
+It is not necessity in the second sense, which is the universal claim that
+no identification strategy can do without the restriction itself. Three
+observations mark the boundary. First, heterogeneous capital need not be
+assumed away. If physical quantities of capital goods are observed and their
+production roles are modeled correctly, the problem to solve is aggregation,
+not homogeneity as such (Fisher 1971; Felipe and Fisher 2003). Second,
+heterogeneous effects do not invalidate IV. If the target is itself a LATE,
+heterogeneity only blocks the further step of reading a complier-weighted
+average as a population elasticity (Imbens and Angrist 1994). Third,
+capital--labor complementarity is also harmless. If labor is observed,
+controlled, and the target is defined conditional on labor, the local
+elasticity remains identified. In general, each restriction is a proxy for a
+missing observable. What is necessary is the \emph{information gap}, not the
+particular assumption that fills it.
+
+\subsection{Information substitution}
+
+Table \ref{tab:info} tests this reading directly. The baseline is R0: all
+five features active, no restriction imposed. The researcher receives one
+missing observable at a time. Observing physical capital with known
+efficiency weights and regressing on effective capital removes the
+aggregation wedge. It also removes the valuation-price wedge, since prices
+no longer enter the regressor. The gap shrinks from $-0.149$ to $-0.086$
+without assuming homogeneity. Observing labor and adding it as a linear
+control reduces the gap to $-0.111$. This second rung is illustrative only:
+in this DGP labor depends on the same credit constraint $c_i$ that enters
+$\mu_i$, so $l_i$ is endogenous and adding it as a control does not identify
+a causal parameter. With both observables the gap is $-0.031$. The remaining
+gap mixes unobserved heterogeneity, curvature, and the endogeneity of
+labor; it cannot be read as the part that ``information cannot buy.'' What
+the physical-capital rung shows cleanly is narrower: observing capital
+quantities and efficiency weights removes much of the aggregation and
+valuation wedge while leaving a gap of about 0.086.
+
+\begin{table}[H]
+\centering\small
+\caption{Information substitution (2{,}000 replications): observables in
+place of restrictions, at baseline R0 parameters}
+\label{tab:info}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lccc@{}}
+\toprule
+Information available to the researcher & $\hat\beta$ & Gap vs $\alpha$ &
+CI covers $\alpha$ \\
+\midrule
+none extra: value capital, no controls (R0) & 0.151 & $-0.149$ & 0.000 \\
+physical capital observed (regress $\kappa$) & 0.214 & $-0.086$ & 0.215 \\
+labor observed, controlled (illustrative; $l$ endogenous) & 0.189 & $-0.111$ & 0.014 \\
+both observables (illustrative; $l$ endogenous) & 0.269 & $-0.031$ & 0.787 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+This yields two readings. Under the narrow reading, a researcher who reports
+an instrumented capital coefficient as ``the'' elasticity implicitly asserts
+five substantive restrictions at once. None is tested by the identifying
+design itself. Each proxies for an observable missing from the data. Under
+the broad reading, the number of auxiliary assumptions required is not an
+artifact of this parameterization. It is the working content of the
+aggregate production function itself. This is why the Cambridge controversy
+located the problem in the concept of aggregate capital, not in any
+particular estimation technique (Samuelson 1966; Harcourt 1969). The
+identified causal parameter is neither nonexistent nor meaningless. It is a
+well-defined complier- and policy-weighted object. It becomes the
+capital--output elasticity only when the theory's own restrictions are
+imposed explicitly, or when the information they proxy for is supplied
+independently. The latter is an achievement different from, and stronger
+than, estimation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig5_ladder.png}
+\caption{The ladder. (a) Cumulative restrictions: the instrumented
+coefficient approaches the target only as restrictions accumulate. (b)
+Necessity within this DGP: removing any single restriction from the full set
+reopens a significant gap. Identification succeeds at every rung. What fails
+is the structural reading.}
+\label{fig:ladder}
+\end{figure}
+
+\section{Part III: Observational Equivalence Relative to an Information Set}
+
+\subsection{The information set, stated explicitly}
+
+Everything in this Part is conditional on an explicitly listed information
+set. The researcher observes, for each firm, the capital--labor ratio $k$,
+output per worker $q$, firm size $s$, and the instruments and policies of
+Part I. Factor payments enter only through value added: $wL$ and $rK$ are
+not separately observed. Call this information set $\mathcal{I}$. Two
+mechanisms are \emph{observationally equivalent relative to $\mathcal{I}$}
+if they induce the same joint distribution of every variable in
+$\mathcal{I}$. The claim established below has exactly this form, and its
+scope is determined by this form.
+
+\subsection{Four levels, and why they do not imply one another}
+
+\begin{table}[H]
+\centering\small
+\caption{Observational equivalence at four levels}
+\label{tab:levels}
+\begin{tabular}{@{}p{3.9cm}p{6.0cm}p{5.6cm}@{}}
+\toprule
+Level & Glyph process vs matched Cobb--Douglas & Neoclassical vs identity \\
+\midrule
+1. coefficients & similar: slope 0.107 vs 0.107, $R^2$ 0.967 vs 0.974 & agree (identical) \\
+2. moments & differ: skew 0.06 vs $-0.03$; excess kurtosis $-1.07$ vs 0.20 & agree (identical) \\
+3. joint distribution & differ: letter outlines vs Gaussian cloud & agree (identical datasets) \\
+4. full mechanism & differ: glyph outlines vs production function &
+\textbf{differ: technology vs accounting identity} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Levels 1--3, the stronger-agreement case.} Under paired seeds, the
+neoclassical process and the identity process generate data that are
+identical digit for digit. The identity process is constructed from
+$Y \equiv wL + rK$ with exactly constant shares, as in Section 3.1.
+Coefficients, standard errors, $R^2$, moments, joint distributions, and
+hence every statistic, every diagnostic, and every estimate from any causal
+procedure are identical (Table \ref{tab:equiv}). The two processes differ
+only at level 4, in the reading of the slope. In one it is a technology
+elasticity. In the other it is a distributive share whose co-movement with
+capital arises from factor-price adjustment (Felipe and McCombie 2013).
+Level 4 is by construction inaccessible from $\mathcal{I}$. The precise
+statement is: \emph{relative to the information set $\mathcal{I}$, the
+technology reading and the accounting-share reading of the slope are
+observationally equivalent, and no statistic computed from $\mathcal{I}$
+distinguishes them}. The structural interpretation is not identified from
+that information set alone. This statement is about $\mathcal{I}$, not
+about observability in general. Enlarging $\mathcal{I}$ can break such ties:
+physical capital quantities, the relative prices of capital goods, wage and
+rental rates \emph{observed separately}, time-series variation in factor
+shares, direct measures of technical change. Part II's information rungs
+show one such route. They also show that substitution is incomplete: the
+descriptive both-observables rung leaves a gap of $-0.031$. The Cambridge
+argument adds that one enlargement does not exist: a physical aggregate of
+heterogeneous capital independent of
+valuation (Robinson 1953--54; Sraffa 1960; Samuelson 1966). Enlarging the
+information set does not guarantee identification. The scope of the result
+is the information set it is conditional on.
+
+\begin{table}[H]
+\centering\small
+\caption{Paired-seed statistics (seeds 777/888): four DGPs, one set of
+estimators. The neoclassical and identity columns are identical in every
+entry (maximum absolute difference: 0).}
+\label{tab:equiv}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccc}
+\toprule
+Statistic & Glyph process & matched CD & neoclassical & identity \\
+\midrule
+OLS slope & 0.1068 & 0.1067 & 0.3010 & 0.3010 \\
+$R^2$ & 0.9674 & 0.9742 & 0.9910 & 0.9910 \\
+SD of $q$ & 0.0586 & 0.0583 & 0.1056 & 0.1056 \\
+skewness of $q$ & 0.0565 & $-0.026$ & $-0.027$ & $-0.027$ \\
+excess kurtosis of $q$ & $-1.072$ & 0.197 & 0.193 & 0.193 \\
+2SLS (exclusion-valid IV) & 0.3966 & 0.1059 & 0.2999 & 0.2999 \\
+DID ratio & 0.4653 & 0.2413 & 0.4353 & 0.4353 \\
+RDD local & 0.1142 & 0.1004 & 0.2940 & 0.2940 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{Level 1, the weaker-agreement case.} The \emph{matched}
+Cobb--Douglas process is a true production function calibrated to the tilted
+glyph data: nearly the same fitted slope (0.107 vs 0.107) and $R^2$ (0.967 vs
+0.974), and the same residual scale. The two processes agree at the level the production-function
+literature customarily prizes. They differ immediately at the level of
+moments, because letter outlines are not a Gaussian cloud. This is Shaikh
+(1974) restated as an identification problem. Similar coefficients are the
+weakest form of agreement, and the structural reading of them imports
+exactly the level-4 information that the data cannot contain.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig6_equivalence.png}
+\caption{Observational equivalence relative to the information set. (a)
+Neoclassical vs identity processes under paired seeds: identical data,
+different mechanisms. The slope is a technology parameter in one process and
+the profit share in the other. (b) Glyph data vs a matched Cobb--Douglas
+process: similar slope and $R^2$, different distributions. Agreement at
+level 1 only.}
+\label{fig:equiv}
+\end{figure}
+
+\subsection{What the result does and does not say}
+
+The statement of non-identifiability is kept precise. It does not say the
+elasticity fails to exist. Within each process, the simulator computes it
+directly or states that it is undefined. It does not say the causal
+estimates are uninformative. Each is the correct answer to \emph{its own
+question}, and policy often needs exactly that question. What it says is
+that the mapping from identified causal parameters to the theoretical target
+is not identified by the information set at hand. Multiple level-4 processes
+generate the same evidence over $\mathcal{I}$ while disagreeing about the
+target, and any procedure that stops at $\mathcal{I}$ cannot select among
+them. Maintaining the production-function reading when the two are
+observationally indistinguishable means invoking the theory as an axiom and
+presenting it as a finding.
+
+\section{Part IV: Fit, Prediction, and Stability}
+
+Even if the production function is not identified as structure, it may still
+have value as a \emph{prediction} tool. For argument's sake, let its task be
+to predict $q$ from $k$ conditional on other observables. It then competes
+with any flexible conditional prediction model under the same standard
+(Breiman 2001). Predictive performance receives no additional weight for
+economic pedigree.
+
+\subsection{Repeated paired comparison}
+
+Four models are compared: the log-linear (Cobb--Douglas) form; a quadratic
+in $k$; the k-nearest-neighbor mean over
+$k \in \{3, 5, 10, 15, 20, 30, 50\}$; and local-linear kernel regression
+over bandwidths of 0.05, 0.10, 0.20, 0.40, and 0.80
+standard deviations of $k$. The comparison uses \emph{repeated} 5-fold
+cross-validation with 50 repeats (250 folds). The Cobb--Douglas form is compared
+with each competitor through the distribution of \emph{paired fold-level
+differences}, not through two point estimates. One limitation is stated
+rather than hidden. The prediction task here is univariate: $q$ given $k$.
+This is the object the four processes share. A full production-function task
+would also condition on labor, materials, and technology; the machinery
+extends. The question tested---whether the parametric form holds a
+privileged position---is answered by the univariate comparison.
+
+\begin{table}[H]
+\centering\small
+\caption{Repeated paired 5-fold cross-validation (50 repeats, 250 folds): mean
+out-of-sample RMSE of $q$, and the paired fold-level difference
+(Cobb--Douglas minus the best member of each nonparametric family)}
+\label{tab:pred}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccccc}
+\toprule
+Process & Cobb--Douglas & quadratic & best k-NN & best kernel &
+\multicolumn{2}{c}{paired diff (CD $-$ kernel), mean [95\% range]} \\
+\midrule
+HUMBUG (tilted glyphs) & 0.01049 & 0.01050 & 0.01054 ($k{=}20$) &
+0.01042 ($h{=}0.05$) & $+0.00007$ & $[-0.00019, +0.00029]$ \\
+Neoclassical & 0.00979 & 0.00980 & 0.01105 ($k{=}10$) &
+0.00979 ($h{=}0.80$) & $+0.00000$ & $[-0.00009, +0.00005]$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Three facts follow. First, where the production function is false (glyph
+data), the best local-linear kernel has slightly \emph{lower} error than the
+Cobb--Douglas form, 0.01042 vs 0.01049. The paired-difference interval
+straddles zero. The two are statistically indistinguishable, and the
+nonparametric form is never significantly worse. Second, where the production
+function is true, the nonparametric family does not lose either. A
+large-bandwidth kernel reproduces the linear fit, 0.00979, to five decimal
+places (difference $2.6\times10^{-6}$). The reason is that the flexible
+family \emph{nests} the parametric form. Only nearest-neighbor methods,
+which impose no smoothness, lose out: the best k-NN ($k=10$) is 12.9\% worse,
+and the k-NN grid 12.9--42.8\%. Third, the
+parametric form pays off exactly and only where its assumptions already hold.
+Predictive performance provides no evidence about structure in either
+direction. Performing better does not certify a technical structure.
+Performing no worse does not either.
+
+\subsection{Parameter stability}
+
+A structural reading also requires the parameter to travel across firm
+groups, levels of aggregation, and periods. Table \ref{tab:stab} reports the
+fitted slope of $q$ on $k$ in the two glyph processes. In the tilted process
+the slope is remarkably stable: about 0.106 under every split and under
+cell-mean aggregation (range 0.1055--0.1063). The reason is that the global
+shear enters every subsample. In the upright process the slope is close to
+zero overall ($-0.0050$), while both $k$-halves are positive ($+0.0032$ and
+$+0.0014$); all confidence intervals include zero. Neither pattern is
+evidence about technology. The stable one occurs in the process with no
+production function at all. Stability here is a property of the data
+geometry, not of the economy. Treating parameter stability as corroborating
+a structural interpretation reverses the logic. Stability is neither a
+necessary nor a sufficient condition for it.
+
+\begin{table}[H]
+\centering\small
+\caption{Fitted slope of $q$ on $k$ across groups and levels of aggregation}
+\label{tab:stab}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccccc}
+\toprule
+Process & full sample & small firms & large firms & low-$k$ half & high-$k$
+half & 10-cell aggregate \\
+\midrule
+Glyph tilted & 0.106 & 0.106 & 0.106 & 0.106 & 0.106 & 0.106 \\
+Glyph upright & $-0.005$ & $-0.004$ & $-0.006$ & 0.003 & 0.001 & $-0.005$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig7_prediction_stability.png}
+\caption{(a) Prediction: four models under repeated paired
+cross-validation. Where the production function is false, the nonparametric
+forms are indistinguishable or better. Where it is true, a large-bandwidth
+kernel nests it. (b) Stability across splits (T = tilted; U = upright). In
+these processes stability is a property of the data geometry.}
+\label{fig:pred}
+\end{figure}
+
+Part IV is the constructive half of the critique. A discipline that needs
+conditional prediction can obtain it directly. Estimate the conditional
+response $\hat m(X, Z)$ nonparametrically. Allow the fitted relation to
+change with institutions, technology, input mix, and production
+organization. Test explicitly whether parameters remain constant across
+periods, firm groups, and levels of aggregation. What such a program gives
+up is precisely the claim that its coefficients are structural elasticities.
+What it obtains is an honest account of what the data support.
+
+\section{Conclusions}
+
+\begin{enumerate}
+\item \textbf{Causal identification and structural identification are
+separate achievements.} In the two DGPs without a production function
+(letter outlines; a latent common factor), all three designs pass every
+diagnostic. Each causal estimator recovers its own estimand to within Monte
+Carlo error. The estimates span 0.10 to 0.59 around the benchmark
+$\mubar = 0.30$, with coverage 0--8\%. In the true Cobb--Douglas process the
+estimands of OLS, clean IV, and RDD coincide with $\alpha = 0.30$, and the
+same code recovers it with coverage near 0.95; the DID ratio and
+exclusion-violating IV do not. The gap originates in the mapping. There is
+nothing wrong with the estimation procedures.
+
+\item \textbf{What moves an estimate away from the target is the composition
+of the estimand, not the absence of a production function.} A four-world
+factorial shows that with homogeneous effects and a clean instrument, 2SLS
+recovers $0.300$ in all four worlds, including the glyph world ($0.3003$).
+Correlated heterogeneous effects raise it by about $0.068$; treated-group
+selection raises the DID ratio by about $0.079$; the direct channel adds
+$0.120$; and an exclusion violation adds $0.188$. The correct claim is
+therefore that the designs' estimands \emph{need not} equal the target, not
+that they never do.
+
+\item \textbf{Within the Part II DGP, the gap vanishes at the full set of
+structural restrictions.} The instrumented coefficient equals the target at
+R5, when five auxiliary assumptions hold \textbf{simultaneously}: homogeneous
+capital, no capital--labor complementarity, homogeneous effects, fixed
+valuation prices, and the correct log-linear form. The ascent is monotone.
+Each restriction is individually necessary conditional on the other four
+(single-removal gaps of $-0.029$ to $-0.044$); this does not exhaust every
+possible subset. The information rungs reveal a further pattern. Observing
+physical capital with known efficiency weights substitutes for the
+aggregation and valuation restrictions, narrowing the gap from $-0.149$ to
+$-0.086$. Adding labor as a control narrows it further, but labor is
+endogenous in this DGP, so that rung is descriptive rather than a causal
+identification result. The remaining gap mixes unobserved heterogeneity,
+curvature, and labor endogeneity; it is not a clean measure of what
+``information cannot buy.''
+
+\item \textbf{The structural interpretation is not identified relative to
+the information set at hand, and this is more than a failure to prove.} The
+neoclassical process and the identity process, the latter constructed from
+$Y \equiv wL + rK$ with exactly constant shares, generate numerically
+identical data on the information set $\mathcal{I}$. This includes every estimate
+from every causal procedure. Within that information set the technology
+reading and the share reading of the same number are observationally
+equivalent. Choosing between them is a choice among theories, not an
+estimation result (Felipe and McCombie 2013). Enlarging the information set
+can break such ties, and that is where the debate belongs. The Cambridge
+argument adds that one enlargement does not exist: a physical aggregate of
+heterogeneous capital independent of valuation (Robinson 1953--54; Sraffa
+1960; Samuelson 1966).
+
+\item \textbf{The identified causal effects exist and matter.} Nothing here
+weakens IV, DID, or RDD for the questions they are designed to answer: the
+complier-weighted response to credit-supply variation, the total effect of a
+subsidy program, the threshold-local response to a size-contingent policy.
+Each is policy-relevant, and each can be named after its own estimand. The
+ladder of Part II shows exactly what must additionally hold---and be tested
+outside the design---before any of them is promoted to a theoretical target.
+
+\item \textbf{Prediction is available without the structural claim.} Under
+repeated paired cross-validation the nonparametric models are
+indistinguishable from the Cobb--Douglas form where it is false and nest it
+where it is true. Parameter stability across groups and levels is a
+property of the data geometry in these processes. An empirical program
+built on flexible conditional prediction, centered on tests of whether
+parameters travel across periods, groups, and levels of aggregation, is
+feasible. It is the natural successor to the part of the
+production-function literature concerned with prediction.
+\end{enumerate}
+
+In sum, the production function is best understood as a theoretical object.
+The assumptions required for its coefficient to carry the meaning of a
+structural elasticity cannot be certified by the information set at hand.
+Reading the output of identification strategies directly as a cross-level
+empirical structure lacks independent evidential support. Improvements are
+not inconceivable: finer capital classifications, richer complementarity
+structures, valuation procedures tied to physical units. Part II's
+information rungs show what any such improvement must deliver: observables
+that substitute for restrictions, not more confident readings of
+coefficients. Until then, the honest report of an identified capital
+coefficient consists of the coefficient itself, its estimand, and the name of
+the question it answers.
+
+\section*{References}
+\small
+\begin{itemize}
+\item Angrist, J.~D., and J.--S. Pischke. 2009. \emph{Mostly Harmless
+Econometrics: An Empiricist's Companion}. Princeton: Princeton University
+Press.
+\item Breiman, L. 2001. ``Statistical Modeling: The Two Cultures.''
+\emph{Statistical Science} 16 (3): 199--231.
+\item Cobb, C.~W., and P.~H. Douglas. 1928. ``A Theory of Production.''
+\emph{American Economic Review} 18 (1): 139--165.
+\item Felipe, J., and F.~M. Fisher. 2003. ``Aggregation in Production
+Functions: What Applied Economists Should Know.'' \emph{Metroeconomica} 54
+(2--3): 208--262.
+\item Felipe, J., and J.~S.~L. McCombie. 2013. \emph{The Aggregate
+Production Function and the Measurement of Technical Change: `Not Even
+Wrong'}. Cheltenham: Edward Elgar.
+\item Fisher, F.~M. 1971. ``Aggregate Production Functions and the
+Explanation of Wages: A Simulation Exercise.'' \emph{Review of Economics and
+Statistics} 53 (4): 305--320. [See also Fisher, F.~M. 1992.
+\emph{Aggregation: Aggregate Production Functions and Related Topics}.
+New York: Harvester Wheatsheaf.]
+\item Harcourt, G.~C. 1969. ``Some Cambridge Controversies in the Theory
+of Capital.'' \emph{Journal of Economic Literature} 7 (2): 369--405.
+\item Heckman, J.~J., and E.~Vytlacil. 2005. ``Structural Equations,
+Treatment Effects, and Econometric Policy Evaluation.'' \emph{Econometrica}
+73 (3): 669--738.
+\item Imbens, G.~W., and J.~D. Angrist. 1994. ``Identification and
+Estimation of Local Average Treatment Effects.'' \emph{Econometrica} 62 (2):
+467--475.
+\item Robinson, J. 1953--54. ``The Production Function and the Theory of
+Capital.'' \emph{Review of Economic Studies} 21 (2): 81--106.
+\item Samuelson, P.~A. 1966. ``A Summing Up.'' \emph{Quarterly Journal of
+Economics} 80 (4): 568--583.
+\item Shaikh, A. 1974. ``Laws of Production and Laws of Algebra: The
+Humbug Production Function.'' \emph{Review of Economics and Statistics} 56
+(1): 115--120.
+\item Solow, R.~M. 1957. ``Technical Change and the Aggregate Production
+Function.'' \emph{Review of Economics and Statistics} 39 (3): 312--320.
+\item Sraffa, P. 1960. \emph{Production of Commodities by Means of
+Commodities: Prelude to a Critique of Economic Theory}. Cambridge:
+Cambridge University Press.
+\end{itemize}
+
+\end{document}

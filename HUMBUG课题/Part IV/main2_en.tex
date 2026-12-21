@@ -1,0 +1,1090 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper, margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small}
+\usepackage{setspace}
+\usepackage{adjustbox}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=3pt}
+\onehalfspacing
+\setlength{\parskip}{0.35em}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue,
+    bookmarks=true,
+    bookmarksnumbered=true,
+    unicode=true
+]{hyperref}
+
+\begin{document}
+
+\hypersetup{
+    pdftitle={Theoretical Consistency Verification: A Simulation Study of
+    Production Functions, Output Attribution, and Factor Rewards},
+    pdfauthor={Aolani Yao},
+    pdfsubject={Simulation Research Report},
+    pdfkeywords={production function, marginal product, factor rewards,
+    decomposition rule, observational equivalence, partial identification,
+    Sobol' indices, data envelopment analysis}
+}
+
+% ---------- Title block ----------
+\begin{center}
+{\LARGE\bfseries Theoretical Consistency Verification}\\[6pt]
+{\Large A Simulation Study of Production Functions, Output Attribution,
+and Factor Rewards}\\[14pt]
+{\large Aolani Yao}\\[4pt]
+{\normalsize Simulation Research Report\quad$\cdot$\quad December 20, 2026}
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.6pt}
+\end{center}
+\vspace{4pt}
+
+\begin{center}
+\fbox{\parbox{0.94\textwidth}{\small
+\textbf{Abstract}~~The marginal productivity theory of distribution rests
+on three propositions: the production function is differentiable, so
+marginal products exist; marginal products measure each factor's
+contribution to output; contributions determine factor rewards. This
+study tests the logical implications that connect the three propositions.
+The simulator controls the data-generating process and computes analytic
+attribution objects exactly; Monte Carlo is used only where a distribution
+is involved. Any disagreement can therefore be attributed to the mapping
+between objects. Part I
+applies five decomposition rules to one production function. The capital
+share moves from 0.455 to 0.659, and the movement comes entirely from the
+choice of rule. Payments at marginal products exceed output by exactly the
+interaction term. Part II fixes the technology and moves institutional
+parameters. Payments exhaust output only when the degree of homogeneity is
+exactly one; under a markup and under bargaining, observed shares move
+continuously with the institutional parameter. Part III uses paired seeds
+to generate two numerically identical data sets with different elasticity
+structures; the data alone place no finite upper bound on elasticity
+dispersion, while an explicit independent-noise restriction yields a
+sensitivity bound of 0.384 (0.192 if at most 25 percent of residual
+variance is attributed to heterogeneity); a change in the allocation
+regime moves the aggregate coefficient from 0.31 to 0.46 while no micro
+technology changes. Part IV
+compares six objects on one function: the output elasticity, the Harsanyi
+capital share, the Aumann--Shapley share, the two Sobol' indices, and
+the Shapley effect; the six values all differ. The cross-sectional
+projection slope overstates the partial derivative by about 54 percent.
+DEA shadow price ratios deviate from the true marginal rate of
+substitution, with standard deviations of about 1.08 (CRS) and 1.23 (VRS)
+log points. Conclusion: within the functional forms studied here, no
+logical implication holds between the three propositions; each step
+requires auxiliary identification conditions.}}
+\end{center}
+\vspace{6pt}
+
+\section{Introduction}
+
+The marginal productivity theory of distribution contains three
+propositions. Proposition 1: the production function is differentiable,
+so each factor has a marginal product. Proposition 2: the marginal
+product measures that factor's contribution to output. Proposition 3: the
+contribution should determine the factor's reward. The three propositions
+belong to different levels. Proposition 1 is a mathematical property.
+Proposition 2 is an attribution claim. Proposition 3 is a distributional
+claim. The question of this study is: how much logical implication connects
+the three.
+
+The question has a clear place in the literature. Mandler (1999,
+pp.~16--51) shows that the attribution of aggregate output depends on the
+functional form, the baseline state, and the decomposition rule, and that
+the attribution is not unique. Baqaee and Farhi (2020) show that the
+aggregate production function is the joint outcome of the micro production
+structure and general equilibrium conditions; at the aggregate level,
+technical relations and equilibrium conditions do not always separate.
+Aggregation theory gives the strict form: the existence of micro
+production functions does not imply the existence of an aggregate
+production function (Robinson 1953--54; Fisher 1971; Brown and Chang
+1976; Felipe and Fisher 2003). Shaikh (1974) gives a simulation
+counterexample: data spelling out letters in the $(\ln K/L,\ \ln Y/L)$
+plane still deliver a well-fitting cross-sectional regression, so a good
+fit is not evidence of a production structure. Felipe and McCombie (2013;
+2015) show that production function estimates on constant-price data are
+constrained by the accounting identity, and that the correspondence between
+elasticities and shares can be a statistical artifact. The common point of
+these results: every step from observable data to a structural reading
+requires auxiliary conditions.
+
+This study tests the chain by simulation. The simulator controls the
+data-generating process, computes analytic attribution objects exactly,
+and uses Monte Carlo only where a distribution is involved. The research
+object observes only the simulated data and runs standard procedures. Any
+disagreement between the two can be attributed to the mapping itself. This
+is the methodological position of Shaikh (1974): the
+object of the test is the interpretation of the estimating procedure's
+output, and the instrument of the test is a counterexample with known
+structure.
+
+The scope needs one statement. This study does not test whether the
+propositions hold in reality. It tests whether propositions 2 and 3 follow
+from proposition 1 when the latter holds. For the functional forms studied
+here, the simulation answers in the negative, and it supplies numbers: the
+size of the gap at each link, and the conditions needed to close it. These
+are exact counterexamples and numerical illustrations for the specified
+forms, not a theorem that no production function can ever be identified
+from richer data.
+
+\section{Objects and Terminology}
+
+Six objects are kept distinct throughout. Table \ref{tab:objects-en}
+lists the question each object answers. The literature often uses them
+interchangeably. This study separates them.
+
+\begin{table}[H]
+\centering\small
+\caption{Six objects and the questions they answer}
+\label{tab:objects-en}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} ll@{}}
+\toprule
+Object & Question answered \\
+\midrule
+Marginal product $\partial F/\partial K$ & local rate of change under a
+given function \\
+Path integral, finite difference & output change along a specified path \\
+Shapley value & division of joint output under an axiomatic rule \\
+Sobol' indices & contribution of input uncertainty to output variance \\
+Causal effect & effect of an intervention relative to a counterfactual \\
+Shadow price & marginal valuation in a specific optimization problem \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Terminology conventions follow. The marginal product refers to the
+partial derivative. The output elasticity refers to the log derivative
+$\partial\ln Y/\partial\ln K$. The Aumann--Shapley value is the Shapley
+value in continuous input space (Aumann and Shapley 1974). Harsanyi
+dividends are the joint surpluses of coalitions themselves (Harsanyi
+1959). Sobol' indices decompose output variance and are conditional on
+the input distribution (Sobol' 2001). The shadow price is the value of a
+dual variable of a linear program. The causal effect is the effect of a
+specified intervention relative to a counterfactual baseline (Imbens and
+Angrist 1994; Heckman and Vytlacil 2005). None of the six objects is a
+synonym for contribution. Treating any of them as a contribution requires
+an argument of its own.
+
+This study does not enter value theory. The normative part of proposition
+3 (why contributions should determine rewards) requires value and
+distribution theory; Mandler (1999) discusses it systematically. This
+study tests the positive part: what conditions the equality of rewards and
+marginal products requires.
+
+\section{Design and Computational Conventions}
+
+All experiments run in one executable notebook. The stack is NumPy /
+SciPy / pandas / matplotlib. The master seed is 2026. Each comparison uses
+paired seeds internally: two data-generating processes share one random
+number stream. Any numerical difference therefore reflects structure, not
+sampling.
+
+Notation: $F$ is the production function, $K$ and $L$ are inputs, $Y$ is
+output. The interaction term is $cKL$. Shares are factor payments relative
+to output. All figures are grayscale with English labels.
+
+Computational conventions: path integrals use adaptive quadrature and are
+cross-checked against closed forms; the maximum discrepancy is
+$4.16\times10^{-12}$. Sobol' indices are computed from conditional
+expectations evaluated analytically under the lognormal / Gaussian-copula
+structure; the conditional variances are sample variances of those
+Rao--Blackwellized conditional expectations over 1{,}000{,}000 draws
+(Monte Carlo error about 0.001). This avoids the downward bias of binned
+conditional means. DEA programs
+take the dual values of the input constraints as shadow prices. The
+notebook exports \texttt{shares\_mc.csv} (per-state shares), and
+\texttt{dea\_raw.csv} (DEAdetail). Every number quoted below is
+reproducible from seed 2026.
+
+\section{Part I: The Decomposition Is Not Unique}
+
+\subsection{Benchmark Function and Five Rules}
+
+The benchmark production function is
+\begin{equation}
+F(K,L) \;=\; 0.50\,K + 0.50\,L + 0.25\,KL .
+\label{eq:f1-en}
+\end{equation}
+The function contains an explicit interaction term $0.25KL$ and is not
+homogeneous of degree one. Consider the state $(K,L) = (1.20,\ 0.90)$.
+Output is $Y = 1.32$ and the interaction term is $0.27$.
+
+Five attribution rules act on the same function at the same state. Table
+\ref{tab:rules-en} reports the results. Rule 1, payments at marginal
+products $(K F_K,\ L F_L)$, sum to $1.59$, exceeding output by $0.27$; the
+excess equals the interaction term exactly, because Euler's theorem needs
+degree-one homogeneity and the interaction term is quadratic. Rules 2 and
+3 are the two input orderings of the path integral: capital first assigns
+$aK$ to capital and the rest to labor; labor first assigns $bL$ to labor
+and the rest to capital; both sums equal output. Rule 4 is the
+Aumann--Shapley value: the integral along the straight path from the zero
+state splits the interaction term evenly. Rule 5 is the Harsanyi
+dividend: the interaction term is kept as a third object and is not
+assigned to either factor.
+
+Two marginal-product objects must be kept apart. The raw Euler payments
+$(K F_K,\ L F_L)$ sum to more than output here. For the Monte Carlo share
+comparison below we use a normalized marginal-product allocation,
+$s^{MP}_K = K F_K/(K F_K + L F_L)$, which rescales those payments to sum
+to $Y$. The Harsanyi decomposition has three pieces, two dividends and an
+interaction dividend; it is reported separately and is not forced into a
+single comprehensive capital share.
+
+\begin{table}[H]
+\centering\small
+\caption{Five rules at one state $(1.20,\ 0.90)$. $Y = 1.32$, interaction
+$0.25KL = 0.27$. Shares in the marginal-product row are computed over the
+payment sum; all others over output.}
+\label{tab:rules-en}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccc}
+\toprule
+Rule & capital & labor & interaction kept & sum & capital share \\
+\midrule
+Payments at MP $(KF_K,\ LF_L)$ & 0.870 & 0.720 & --- & 1.590 & 0.547 \\
+Path, capital first & 0.600 & 0.720 & 0 & 1.320 & 0.455 \\
+Path, labor first & 0.870 & 0.450 & 0 & 1.320 & 0.659 \\
+Aumann--Shapley value & 0.735 & 0.585 & --- & 1.320 & 0.557 \\
+Harsanyi dividends & 0.600 & 0.450 & 0.270 & 1.320 & 0.455 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+The five results differ. The capital share runs from 0.455 to 0.659. The
+function is fully known and there is no statistical error. The differences
+come from the rules alone. Choosing among rules requires an additional
+standard. The standard cannot be derived from the function.
+
+Table \ref{tab:kl-en} reports the extreme case of joint production. Take
+$F = KL$ and move from the zero state to $(1,1)$. On the capital-first
+path, capital receives 0 and labor receives 1. On the labor-first path,
+the two swap. The Aumann--Shapley value averages the two orderings and
+assigns 1/2 each. Payments at marginal products give $(1,1)$, summing to
+2 and exceeding output by 1. Same function, same terminal state, four
+different attributions. The Shapley value is one rule among these. It
+depends on an axiomatic system. An axiomatic system is a choice, and it is
+independent of the production process.
+
+\begin{table}[H]
+\centering\small
+\caption{Four attributions for $F = KL$ from $(0,0)$ to $(1,1)$}
+\label{tab:kl-en}
+\begin{tabular*}{0.8\textwidth}{@{\extracolsep{\fill}} lc c@{}}
+\toprule
+Rule & capital & labor \\
+\midrule
+Path, capital first & 0 & 1 \\
+Path, labor first & 1 & 0 \\
+Aumann--Shapley value & 1/2 & 1/2 \\
+Payments at MP & 1 & 1 (sum $2 > Y = 1$) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_rules.png}
+\caption{(a) The two paths for $F = KL$. (b) Capital shares under four
+rules for Eq.~\eqref{eq:f1-en} at state $(1.2,\ 0.9)$.}
+\label{fig:rules-en}
+\end{figure}
+
+\subsection{The Family of Paths}
+
+The two extreme orderings are the endpoints of a continuous family. Let
+$K(t) = K_1 t^{p}$ and $L(t) = L_1 t$ for $t\in[0,1]$. The line integral
+of capital is
+\begin{equation}
+\phi_K(p) \;=\; a K_1 + c K_1 L_1\,\frac{p}{p+1} .
+\label{eq:path-en}
+\end{equation}
+$p \to 0$ corresponds to capital first. $p \to \infty$ corresponds to
+labor first. $p = 1$ is the straight path, the Aumann--Shapley value. The
+straight path is one member of the family; every value of $p$ is an
+admissible path. At state $(1.20,\ 0.90)$ the capital share moves
+continuously from 0.4545 to 0.6591 as $p$ varies (Figure
+\ref{fig:paths-en}a). Equation \eqref{eq:path-en} is computed in closed
+form and cross-checked by numerical quadrature.
+
+The Aumann--Shapley value selects the straight path. The selection rests
+on the axiomatic system, not on the production process. Path dependence is
+not eliminated; it is fixed at the straight path by axiom. Likewise, the
+integral starts at the zero state. The zero state does not exist in real
+production: firms do not produce from zero capital and zero labor. Baseline
+and path are choices inside a rule, and both require standards outside the
+function (Mandler 1999).
+
+\subsection{Monte Carlo over States}
+
+A single state can be special. Table \ref{tab:mc-en} applies four complete
+allocations to 2{,}000 random states, drawn i.i.d.\ lognormal with log
+standard deviation 0.30: the two path orderings, Aumann--Shapley, and the
+normalized marginal-product allocation. The Harsanyi three-way
+decomposition is reported at the reference state only. Three findings.
+First, the ordering of the rules holds at every state: capital-first
+lowest, labor-first highest. Second, the mean
+across-rule range is 0.198; the mean within-rule sampling standard
+deviation is 0.080; the former is about 2.5 times the latter. The choice
+of rule matters about 2.5 times as much as sampling variation. Third, the
+mean range equals the mean share of the interaction term in output: the
+difference between the labor-first and capital-first shares is exactly
+$cKL/Y$. The larger the interaction term, the larger the disagreement
+across rules. When the interaction term is zero, the function is additively
+separable, joint production is absent, and the disagreement disappears
+with it.
+
+\begin{table}[H]
+\centering\small
+\caption{Distribution of the capital share over 2{,}000 random states.
+States are independent lognormal, log SD 0.30.}
+\label{tab:mc-en}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccc}
+\toprule
+Rule & mean & SD & min & max \\
+\midrule
+Path, capital first & 0.399 & 0.084 & 0.162 & 0.685 \\
+Path, labor first & 0.597 & 0.084 & 0.302 & 0.824 \\
+Aumann--Shapley value & 0.498 & 0.082 & 0.233 & 0.752 \\
+Marginal product (normalized) & 0.498 & 0.069 & 0.265 & 0.721 \\
+\midrule
+\multicolumn{5}{l}{\footnotesize Mean across-rule range 0.198; mean
+within-rule sampling SD 0.080. Four complete allocations; Harsanyi
+dividends are reported separately.} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_paths_mc.png}
+\caption{(a) The capital share along the path family of
+Eq.~\eqref{eq:path-en}. (b) Share distributions of the four rules over
+2{,}000 states.}
+\label{fig:paths-en}
+\end{figure}
+
+\section{Part II: Exhaustion and Institutional Dependence of Rewards}
+
+\subsection{Degree of Homogeneity}
+
+The exhaustion claim of marginal productivity theory rests on Euler's
+theorem. Let $F = K^{0.25}L^{\beta}$ with degree $\delta = 0.25 + \beta$.
+Payments at marginal products satisfy the identity
+\begin{equation}
+K F_K + L F_L \;=\; \delta\,Y .
+\label{eq:euler-en}
+\end{equation}
+Table \ref{tab:deg-en} verifies the identity at three degrees with zero
+numerical error. Exhaustion (payments equal to output) holds only at
+$\delta = 1$. The degree is a parametric setting. It can be estimated from
+data or fixed by theory; it is not a necessary property derived from the
+production process. The Cambridge capital controversy identifies a deeper
+problem: aggregate capital $K$ requires valuation prices, and valuation
+prices depend on distribution (Robinson 1953--54; Sraffa 1960;
+Samuelson 1966; Harcourt 1969). The conditions for exhaustion lie inside
+the theory.
+
+\begin{table}[H]
+\centering\small
+\caption{Degree of homogeneity and exhaustion: $F = K^{0.25}L^{\beta}$,
+payments at marginal products}
+\label{tab:deg-en}
+\begin{tabular*}{0.75\textwidth}{@{\extracolsep{\fill}} lccc@{}}
+\toprule
+Degree $\delta$ & $\beta$ & $(KF_K + LF_L)/Y$ & exhausted \\
+\midrule
+0.85 & 0.60 & 0.850 & no \\
+1.00 & 0.75 & 1.000 & yes \\
+1.15 & 0.90 & 1.150 & no \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Product-Market Markup}
+
+Fix the technology at the Cobb--Douglas form (Cobb and Douglas 1928)
+$Y = K^{0.30}L^{0.70}$, constant returns. Under price taking, factors are
+paid their marginal products and the shares are 0.30/0.70. Introduce a
+product-market markup $\mu$. Factors are paid their marginal revenue
+products: $w = F_L/\mu$ and $r = F_K/\mu$. Table \ref{tab:mk-en} reports
+the results. At $\mu = 1.4$, the labor share falls to 0.50 and the rent
+share is 0.286. Inferring the elasticity from the share then gives
+$\hat\alpha = 1 - s_L = 0.50$; the true elasticity is 0.30, so the
+inference is off by 20 percentage points. The deviation comes entirely
+from the institutional parameter $\mu$. The technology does not change.
+
+Payment at marginal revenue products under imperfect competition is a
+standard result. The share-equals-elasticity inference in empirical work
+presupposes $\mu = 1$. $\mu = 1$ is an institutional assumption. Its
+warrant requires evidence on product-market structure, not on the
+production function.
+
+\begin{table}[H]
+\centering\small
+\caption{Shares under markup for one technology $Y = K^{0.30}L^{0.70}$}
+\label{tab:mk-en}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccc}
+\toprule
+Markup $\mu$ & labor share & capital share & rent share &
+inferred elasticity & true elasticity \\
+\midrule
+1.0 & 0.700 & 0.300 & 0.000 & 0.300 & 0.30 \\
+1.2 & 0.583 & 0.250 & 0.167 & 0.417 & 0.30 \\
+1.4 & 0.500 & 0.214 & 0.286 & 0.500 & 0.30 \\
+1.6 & 0.438 & 0.188 & 0.375 & 0.563 & 0.30 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Bargaining under Increasing Returns}
+
+With increasing returns, payments at marginal products exceed output, so
+exhaustion cannot hold at marginal products. Let $Y = K^{0.25}L^{0.90}$
+with $\delta = 1.15$. Euler's identity gives $K F_K + L F_L = 1.15Y > Y$:
+the gap is an Euler deficit of $0.15Y$, not a surplus. Let
+$\lambda\in[0,1]$ denote capital's bargaining weight and allocate actual
+output as
+\begin{equation}
+s_K \;=\; 0.10 + 0.15\,\lambda,\qquad
+s_L \;=\; 0.90 - 0.15\,\lambda .
+\label{eq:bargain-en}
+\end{equation}
+At $\lambda=0$, labor is paid its marginal product ($0.90Y$) and capital
+receives the residual $0.10Y$; at $\lambda=1$, capital is paid its
+marginal product ($0.25Y$) and labor receives the residual $0.75Y$. For
+every $\lambda$, $s_K+s_L=1$ and $wL+rK=Y$. Table \ref{tab:br-en}
+reports the results. As $\lambda$ moves from 0 to 1, the labor share moves
+continuously from 0.90 to 0.75 and the capital share from 0.10 to 0.25.
+Exhaustion holds at every $\lambda$ by construction; the level of the
+share is set by the bargaining weight. This payment rule is one among
+many. The rule changes, the share changes with it, and the technology
+does not change. Any observed labor share between 0.75 and 0.90 is
+consistent with this technology. The share is determined by the payment
+rule, and the payment rule is an institutional setting. Inferring a
+technology parameter from shares requires fixing the institutional
+parameters first.
+
+\begin{table}[H]
+\centering\small
+\caption{Shares under bargaining for the increasing-returns technology
+$Y = K^{0.25}L^{0.90}$ ($\delta = 1.15$)}
+\label{tab:br-en}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lcccc@{}}
+\toprule
+Bargaining weight $\lambda$ & labor share & capital share &
+payments$/Y$ & exhausted \\
+\midrule
+0.00 & 0.9000 & 0.1000 & 1.000 & yes \\
+0.25 & 0.8625 & 0.1375 & 1.000 & yes \\
+0.50 & 0.8250 & 0.1750 & 1.000 & yes \\
+0.75 & 0.7875 & 0.2125 & 1.000 & yes \\
+1.00 & 0.7500 & 0.2500 & 1.000 & yes \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_euler_inst.png}
+\caption{(a) Payments at marginal products against the degree of
+homogeneity. (b) Shares under markup. (c) Bargaining shares under
+increasing returns. The technology is fixed in all three panels.}
+\label{fig:euler-en}
+\end{figure}
+
+\section{Part III: Observational Equivalence and Identification}
+
+\subsection{Paired Seeds: Two Mechanisms, One Data Set}
+
+Two data-generating processes share one random stream. World A
+(homogeneous):
+\begin{equation}
+\ln Y_i \;=\; 0.30 \ln K_i + 0.70 \ln L_i + \eta_i .
+\label{eq:worldA-en}
+\end{equation}
+World B (heterogeneous): firm elasticities $\alpha_i = 0.30 + \zeta_i$
+with $\mathrm{SD}(\zeta) = 0.10$, and the noise redefined as
+$\eta_i' = \eta_i - \zeta_i(\ln K_i - \ln L_i)$:
+\begin{equation}
+\ln Y_i \;=\; \alpha_i \ln K_i + (1 - \alpha_i)\ln L_i + \eta_i' .
+\label{eq:worldB-en}
+\end{equation}
+In world A the noise $\eta_i$ is independent of the inputs. In world B
+the redefined noise $\eta_i'=\eta_i-\zeta_i(\ln K_i-\ln L_i)$ is
+uncorrelated with the inputs by symmetry but is not independent of them:
+its conditional variance depends on $(\ln K_i-\ln L_i)^2$. The two
+processes generate the same data. The per-firm maximum
+discrepancy is $2.2\times10^{-16}$, which is double-precision rounding.
+The cross-sectional OLS on 1{,}200 firms gives $\hat\alpha = 0.287$
+(SE 0.016) in both worlds.
+
+The two worlds differ in counterfactuals. When capital rises by 10
+percent, each firm in world A gains $0.30\ln 1.1 = 0.0286$ in log output.
+In world B the gain is $\alpha_i\ln 1.1$, with a standard deviation of
+0.0096. Firm-level elasticities differ by up to 0.2 and more. Questions
+answered with the elasticity structure get different answers in the two
+worlds. Questions answered with the joint distribution get the same
+answer. Distinguishing the two worlds requires evidence beyond the joint
+distribution. The precise statement of observational equivalence: relative
+to this information set, the elasticity structure is not identified. The
+accounting-identity mechanism of Felipe and McCombie (2013; 2015) is
+another form of the same logic.
+
+\subsection{Elasticity Dispersion: What the Data Imply}
+
+The exact equivalence established above has an implication for the
+interpretation of dispersion. Write $w_i=\ln K_i-\ln L_i$ and
+$u_i=\ln Y_i-0.30\ln K_i-0.70\ln L_i$. In world B, with
+$\alpha_i=0.30+\zeta_i$ and $\eta_i'=\eta_i-\zeta_iw_i$,
+\begin{equation}
+u_i \;=\; \zeta_i w_i + \eta_i' \;=\; \eta_i .
+\label{eq:cancel-en}
+\end{equation}
+The heterogeneity term and the redefined noise cancel exactly. Since
+$(K,L,\eta)$ is drawn independently of $\zeta$, the joint distribution of
+the observable data does not depend on $s=\mathrm{SD}(\zeta)$ at all. In
+this Gaussian construction any $s\ge0$ is compatible with the same data:
+the data alone give no finite upper bound on the dispersion of firm-level
+elasticities. The same point holds for any mean-preserving spread of
+$\alpha_i$: define $\eta_i'=\eta_i-(\alpha_i-0.30)w_i$, and the observed
+$\ln Y_i=0.30\ln K_i+0.70\ln L_i+\eta_i$ is unchanged. The redefined
+noise lies outside the independent-noise class, because
+$\mathrm{Cov}(\eta_i',\zeta_iw_i)=-\mathrm{Var}(\zeta_iw_i)\ne0$.
+
+A bound therefore requires an explicit assumption. Suppose an analyst
+maintains the restricted independent-noise model
+$u_i=\zeta_iw_i+\eta_i^{ind}$, where $\zeta_i$ is independent of $w_i$,
+$\eta_i^{ind}$ is independent of $(K_i,L_i,\zeta_i)$, and
+$\mathrm{Var}(\eta_i^{ind})=\sigma^2_\eta\ge0$. Then
+\begin{equation}
+\sigma^2_{\mathrm{res}} \;=\; s^2\,\mathrm{Var}(w) + \sigma^2_\eta
+\quad\Longrightarrow\quad
+0\le s\le\sqrt{\sigma^2_{\mathrm{res}}/\mathrm{Var}(w)}\approx 0.384 .
+\label{eq:set-en}
+\end{equation}
+This bound is sharp within that restricted class; it is not a data-only
+bound for the world-B class above.
+
+For a transparent sensitivity analysis, let $h\in[0,1]$ be the maximum
+share of the observed residual variance that the analyst is willing to
+attribute to slope heterogeneity. Then
+\begin{equation}
+s^2\,\mathrm{Var}(w)\;\le\;h\,\sigma^2_{\mathrm{res}},\qquad
+s_{\max}(h)=\sqrt{h\,\sigma^2_{\mathrm{res}}/\mathrm{Var}(w)} .
+\label{eq:h-en}
+\end{equation}
+Table \ref{tab:set-en} reports the results. The observed residual variance
+is 0.0384 and $\mathrm{Var}(\ln K-\ln L)$ is 0.2600. At $h=0.25$ the
+bound is 0.192; at $h=1$ it is 0.384. The actual world-B draw has
+$s\approx 0.100$ (a heterogeneity share of about $h=0.068$) and lies inside
+the restricted bound; it is one member of the unbounded equivalence class. Setting heterogeneity aside to obtain
+point attribution is $h=0$, an assumption about the world rather than a
+finding from the data. These are assumption-driven sensitivity bounds,
+not confidence sets (partial identification in the sense of Manski 2003;
+structure recovery from incomplete observations is discussed by Hester
+1976).
+
+One design caveat remains. Drawing $\zeta_i$ from an unbounded normal
+distribution produces 2 negative elasticities out of 1,200 firms (minimum
+$-0.021$). This is an artifact of using a Gaussian for an elasticity; a
+bounded distribution such as a Beta with the same mean and standard
+deviation would avoid it. The non-identification argument does not depend
+on the parametric family: any mean-preserving spread of $\alpha_i$ can be
+offset in $\eta_i'$.
+
+\begin{table}[H]
+\centering\small
+\caption{Sensitivity bounds on elasticity dispersion under an explicit
+heterogeneity variance budget}
+\label{tab:set-en}
+\begin{tabular*}{0.9\textwidth}{@{\extracolsep{\fill}} lcc@{}}
+\toprule
+Heterogeneity share $h$ & variance budget $h\,\sigma^2_{\mathrm{res}}$ &
+bound on $\mathrm{SD}(\alpha_i)$ \\
+\midrule
+0.00 & 0.0000 & 0.0000 \\
+0.10 & 0.0038 & 0.1215 \\
+0.25 & 0.0096 & 0.1921 \\
+0.50 & 0.0192 & 0.2717 \\
+0.75 & 0.0288 & 0.3328 \\
+1.00 & 0.0384 & 0.3843 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_equiv.png}
+\caption{(a) The same scatter in both worlds. (b) Firm-level
+counterfactual responses in the two worlds. (c) Sensitivity bound on
+elasticity dispersion as a function of the heterogeneity variance share
+$h$.}
+\label{fig:equiv-en}
+\end{figure}
+
+\subsection{Baseline States and Harsanyi Dividends}
+
+Harsanyi dividends also depend on a baseline. The finite-difference
+decomposition is computed around a baseline state $(K_0, L_0)$:
+\begin{equation}
+Y_K = a\,\Delta K + c\,\Delta K\,L_0,\quad
+Y_L = b\,\Delta L + c\,K_0\,\Delta L,\quad
+Y_{KL} = c\,\Delta K\,\Delta L .
+\label{eq:mobius-en}
+\end{equation}
+Table \ref{tab:base-en} reports three baselines. The terminal state is
+fixed at $(1.20,\ 0.90)$. At the zero baseline the interaction term is
+0.27. At the $(1,1)$ baseline the interaction term is $-0.005$; the sign
+reverses and labor's dividend is negative. The three decompositions
+differ. The output level is the same, the baseline differs, and the
+attribution differs. Choosing the baseline requires a standard outside
+the function, of the same character as choosing the path. The
+Aumann--Shapley value uses the zero state as its baseline. That baseline
+is also a choice.
+
+\begin{table}[H]
+\centering\small
+\caption{Finite-difference decompositions of one terminal state
+$(1.20,\ 0.90)$ under three baselines. The sum is $Y - F(K_0, L_0)$.}
+\label{tab:base-en}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccc}
+\toprule
+Baseline $(K_0, L_0)$ & capital & labor & interaction & sum \\
+\midrule
+$(0,\ 0)$ & 0.600 & 0.450 & 0.270 & 1.320 \\
+$(1,\ 1)$ & 0.150 & $-0.075$ & $-0.005$ & 0.070 \\
+$(0.5,\ 0.5)$ & 0.438 & 0.250 & 0.070 & 0.758 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Aggregation}
+
+Aggregation supplies the last link. There are 400 firms, each with
+\begin{equation}
+\ln Y_{it} \;=\; a_i + \alpha_i \ln K_{it} + (1-\alpha_i)\ln L_{it},
+\qquad \alpha_i \sim U(0.10,\ 0.50),
+\label{eq:micro-en}
+\end{equation}
+mean 0.30. Every micro function has degree exactly one. Aggregate
+capital follows a smooth path over $T = 60$ periods. Two allocation
+regimes: static, where the allocation is fixed and independent of
+$\alpha_i$; and migration, where the allocation starts tilted against
+high-$\alpha$ firms and moves toward them over the sample. The micro
+technologies are identical under both regimes.
+
+The aggregate regression $\ln Y_t = c + \hat\beta \ln K_t + \hat\gamma
+\ln L_t$ gives Table \ref{tab:agg-en}. Under the static regime
+$\hat\beta = 0.314$; under migration $\hat\beta = 0.457$. Both $R^2$
+exceed 0.99. The aggregate coefficients differ by 0.14 without any change
+in firm technologies. The sum moves as well: $\hat\beta + \hat\gamma =
+1.031$ static and 0.867 under migration. Micro homogeneity is one
+everywhere; aggregate homogeneity is neither constant nor one.
+
+The last row is the proportional experiment. At the end of the migration
+regime, aggregate capital rises by 5 percent with the allocation fixed.
+The true response is the revenue-weighted elasticity times $\ln 1.05$,
+which is 0.017. The aggregate regression predicts $\hat\beta\ln 1.05 =
+0.022$, overstating by 32 percent. The overstatement comes from the
+correlation between allocation and $\alpha_i$: when aggregate capital
+rises, high-elasticity firms receive larger increments, and the aggregate
+coefficient books the allocation effect into the technology effect.
+
+The aggregation theorems give the strict statement: the existence of an
+aggregate production function requires specific technical and aggregation
+conditions (Fisher 1971; Brown and Chang 1976; Felipe and Fisher 2003).
+A change in the allocation regime violates these conditions while keeping
+the fit extremely high. The goodness of fit is 0.999; the extrapolation
+error is 32 percent.
+
+\begin{table}[H]
+\centering\small
+\caption{Aggregate regressions under two allocation regimes. The micro
+elasticity distribution is identical, and every micro function has
+degree one.}
+\label{tab:agg-en}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccc}
+\toprule
+Regime & $\hat\beta$ & $\hat\gamma$ & $\hat\beta + \hat\gamma$ & $R^2$ &
+revenue-weighted $\alpha$ \\
+\midrule
+static & 0.314 & 0.717 & 1.031 & 0.9999 & 0.3245 \\
+migration & 0.457 & 0.410 & 0.867 & 0.9985 & 0.3477 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\\[2pt]
+{\footnotesize Note: the $+5\%$ proportional experiment at the end of
+the migration regime has a true response of 0.017 and an aggregate-fit
+prediction of 0.022.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_agg.png}
+\caption{(a) Aggregate paths under the two regimes, identical aggregate
+inputs. (b) Aggregate coefficients, revenue-weighted elasticity, and the
+micro mean.}
+\label{fig:agg-en}
+\end{figure}
+
+\section{Part IV: Sensitivity, Interventions, and Shadow Prices}
+
+\subsection{Sobol' Indices and Six Objects}
+
+Part IV compares objects on one function. The function is the asymmetric
+form
+\begin{equation}
+F_2(K,L) \;=\; 0.70\,K + 0.30\,L + 0.25\,KL .
+\label{eq:f2-en}
+\end{equation}
+Inputs are independent lognormal with log standard deviation 0.35. The
+Sobol' decomposition (Sobol' 2001; Owen 2014; Song, Nelson and Staum
+2016) splits output variance into
+\begin{equation}
+\mathrm{Var}(Y) \;=\; V_K + V_L + V_{KL} .
+\label{eq:sobol-en}
+\end{equation}
+The first-order index is $S_K = \mathrm{Var}(E[Y|K])/\mathrm{Var}(Y)$,
+the total index is $S_K^T = 1 - S_L$, and the Shapley effect is
+$\gamma_K = (S_K + S_K^T)/2$. Conditional expectations are evaluated
+analytically under the lognormal / Gaussian-copula structure, and the
+conditional variances are sample variances of those Rao--Blackwellized
+conditional expectations over 1{,}000{,}000 draws (Monte Carlo error
+about 0.001). For example, with independent inputs,
+$E[Y\mid K]=aK+(b+c\mu_L)K$ with $\mu_L=E[L]$. The numbers:
+$S_K = 0.7399$, $S_L = 0.2535$, $S_K^T = 0.7465$, the interaction's share
+of variance is 0.0066, and $\gamma_K = 0.7432$.
+
+With correlated inputs, $S_K^T=1-S_L$ is a conditional-expectation total
+index, not an additive variance share: first-order and total indices need
+not sum to one, and $S_K^T<S_K$ can occur. The Shapley effect averages
+the marginal contributions of $K$ over orderings of the variance game
+(Owen 2014; Song, Nelson and Staum 2016).
+
+The six objects at the mean state are in Table \ref{tab:obj-en}. The
+Harsanyi capital share is $aK/Y$; the interaction dividend $cKL$, which
+is about 0.21 of output at the mean state, is left unallocated, as in
+Part I. The six values all differ.
+
+One contrast deserves attention. The interaction term's share of output
+is 0.21; its share of variance is 0.0066. The same interaction term
+accounts for about one fifth of the level decomposition and about 0.7
+percent of the variance decomposition. The two decompositions answer different
+questions: one splits output levels, the other splits the sources of
+variance. The variance decomposition is conditional on the input
+distribution; when the distribution changes, the indices change with it.
+The indices depend jointly on the function and the distribution. Reading
+an index as a contribution requires an argument for the choice of
+distribution.
+
+\begin{table}[H]
+\centering\small
+\caption{Six objects for one function $F_2$ at the mean state
+$(1.063,\ 1.063)$}
+\label{tab:obj-en}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} lc@{}}
+\toprule
+Object & value \\
+\midrule
+Output elasticity of capital (marginal-product form) & 0.763 \\
+Harsanyi capital share $aK/Y$ & 0.553 \\
+Aumann--Shapley share & 0.658 \\
+Sobol' first-order index $S_K$ & 0.7399 \\
+Sobol' total index $S_K^T$ & 0.7465 \\
+Shapley effect $\gamma_K$ & 0.7432 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Correlated Inputs}
+
+With correlated inputs, the first-order and total indices separate
+sharply. Table \ref{tab:rho-en} reports results for Gaussian-copula
+correlations from 0 to 0.9. At $\rho = 0.9$, $S_K = 0.9679$ while
+$S_K^T = 0.0840$; the two indices differ by an order of magnitude. Here
+$S_K^T=1-S_L$ is a conditional-expectation index, not an additive
+variance share, and it is smaller than $S_K$. The Shapley effect sits
+between, at 0.5259. Statistical dependence between
+inputs is a property of the data. The attribution moves with the
+dependence structure. In production data, $K$ and $L$ almost always move
+together: factor choice, business cycles, and industry demand all produce
+co-movement. Sobol' decompositions with independent inputs can be read
+directly; reading them under correlated inputs requires an account of the
+dependence structure (Song, Nelson and Staum 2016 treat exactly this
+interpretation problem).
+
+\begin{table}[H]
+\centering\small
+\caption{Sobol' indices against the input correlation}
+\label{tab:rho-en}
+\begin{tabular*}{0.7\textwidth}{@{\extracolsep{\fill}} lccc@{}}
+\toprule
+$\rho$ & $S_K$ & $S_K^T$ & $\gamma_K$ \\
+\midrule
+0.0 & 0.7394 & 0.7457 & 0.7425 \\
+0.3 & 0.8040 & 0.5444 & 0.6742 \\
+0.6 & 0.8802 & 0.3228 & 0.6015 \\
+0.9 & 0.9679 & 0.0840 & 0.5259 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_sobol.png}
+\caption{(a) The values of the six objects on one function. (b) The
+movement of the indices with input correlation.}
+\label{fig:sobol-en}
+\end{figure}
+
+\subsection{Partial Derivative, Total Derivative, Projection Slope}
+
+The third group of objects concerns $dY/dK$. Firms choose inputs jointly:
+$\ln L = 0.8\,\ln K + \nu$. At the mean state $(1.051,\ 1.036)$ the
+three objects are
+\begin{equation}
+F_K = 0.959,\qquad
+F_K + F_L\,\frac{dL}{dK} = 1.403,\qquad
+\text{projection slope} = 1.478\ (HC1\ SE\ 0.0125).
+\label{eq:deriv-en}
+\end{equation}
+The partial derivative is the theory's object: the local rate of change
+of output with labor fixed. The total derivative is the rate of change
+along the joint-choice curve. The cross-sectional slope is the linear
+projection slope of $Y$ on $K$: it books labor's co-movement into
+capital. Because $E[Y\mid K]$ is nonlinear, the OLS slope
+$\mathrm{Cov}(Y,K)/\mathrm{Var}(K)$ is a variance-weighted average of
+local co-movement slopes, not the mean-state total derivative: in this
+draw it is 1.478, about 5.3 percent above the total derivative 1.403 and
+about 54 percent above the partial derivative 0.959. The reported
+standard error is HC1 heteroskedasticity-robust (0.0125); the conventional
+homoskedastic standard error would be 0.0061. Two
+finite changes complete the list: a 10 percent capital increase with
+labor fixed gives $\Delta Y = 0.101$, which is 7.6 percent of output;
+with labor adjusting along the curve, $\Delta Y = 0.149$, which is 11.3
+percent.
+
+Three derivative objects and two difference objects: five numbers, each
+answering its own question. Estimating a causal effect requires an
+intervention definition and a counterfactual baseline (Imbens and
+Angrist 1994; Heckman and Vytlacil 2005). Different interventions define
+different effects. The distinctions among the partial derivative, the
+total derivative, the projection slope, and the finite differences are
+exactly the distinctions among intervention definitions made concrete.
+
+\subsection{DEA Shadow Prices}
+
+Data envelopment analysis does not presuppose a functional form. This
+subsection returns to the world-A data of Part III, a Cobb--Douglas
+technology $Y=K^{0.30}L^{0.70}$, not to $F_2$ used in the preceding
+subsections. DEA builds the production possibility set from the observed
+$(K,L,Y)$ points under free disposability, convexity, and a
+returns-to-scale assumption (Charnes, Cooper and Rhodes 1978). The
+input-oriented program is solved for 200 decision units, and the dual
+values of the two input constraints are read as shadow prices. Their
+ratio is a marginal rate of substitution on the assumed frontier. The
+true marginal rate of technical substitution is $(0.30/0.70)(L/K)$ and is
+continuously distributed in the cross-section. Three findings.
+
+First, the shadow price ratio $u_K/u_L$ is highly discrete: under the CRS
+frontier it takes only 4 distinct values, under VRS 23, and under a
+60 percent subsample frontier 7. Second, the log deviations from the true
+marginal rate of substitution average $-0.241$ under CRS, $+0.380$ under
+VRS, and $+0.344$ under the subsample; the standard deviations are
+1.084 (CRS), 1.230 (VRS), and 0.670 (subsample). A standard deviation of
+1.08 log points means the ratio of shadow to true values is routinely off
+by a factor of several. Third, multipliers are not unique at some
+zero-shadow-price corners: the shadow price is zero for about 4 percent of
+units under CRS and VRS and 2 percent under the subsample. Such units have
+no finite price ratio and are excluded from the log-deviation statistics,
+which are computed over units with both input multipliers positive.
+
+Shadow prices therefore depend on three settings: the returns-to-scale
+assumption of the frontier, the composition of the reference set, and the
+selection of constraints. Change any one and the numbers change.
+Bogetoft, Hougaard and Smilgins (2016) connect DEA with Aumann--Shapley
+cost allocation; the combination likewise requires a cost-allocation
+rule. DEA avoids the functional form but keeps its own set of assumptions.
+The shadow price is the marginal valuation of a dual problem. Reading it
+as a production contribution requires an argument that the frontier
+construction matches the real production process. That argument lies
+outside DEA itself.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_intervention_dea.png}
+\caption{(a) The three derivative objects compared. (b) DEA shadow price
+ratios against true marginal rates of substitution.}
+\label{fig:dea-en}
+\end{figure}
+
+\section{Conclusion}
+
+This study tested the three-proposition chain in a simulation
+environment. Five results.
+
+\begin{enumerate}
+\item \textbf{The decomposition is not unique.} With the function known,
+the state known, and no estimation error, five rules deliver capital
+shares from 0.455 to 0.659. The path family covers the interval
+continuously. The across-rule difference is about 2.5 times the sampling
+variation of states. Payments at marginal products exceed output by
+exactly the interaction term. There is no implication from proposition 1
+to proposition 2; the link needs two additional choices, a decomposition
+rule and a baseline state.
+
+\item \textbf{Rewards equal marginal products under two conditions.} The
+degree of homogeneity is exactly one, and the institutional parameters are
+fixed at competitive values. Where the degree departs from one, payments
+separate from output; where the institutional parameters move, shares
+depart from the technical elasticity. Under a markup of 1.4, the
+share-inferred elasticity is off by 20 percentage points. Under increasing
+returns the marginal-product payments exceed output by an Euler deficit of
+$0.15Y$; a feasible bargaining rule that allocates actual output supports
+a labor-share interval from 0.75 to 0.90 without any change in technology.
+There is no implication from proposition 2 to proposition 3.
+
+\item \textbf{The structure is not identified.} Under paired seeds, the
+homogeneous and heterogeneous mechanisms generate numerically identical
+data. The data alone place no finite bound on elasticity dispersion: the
+redefined noise cancels the heterogeneity term exactly. Under an explicit
+independent-noise restriction the residual variance bounds dispersion at
+0.384; if at most 25 percent of residual variance is attributed to
+heterogeneity, the bound is 0.192, and the world-B draw ($s=0.100$) lies
+inside. The aggregate coefficient moves from 0.31 to 0.46 under a
+change of allocation regime with micro technologies unchanged; the
+proportional experiment is overstated by 32 percent. No statistic computed
+inside this information set separates the technical reading from the
+allocation reading.
+
+\item \textbf{The six objects all differ.} The output elasticity, the
+Harsanyi capital share $aK/Y$, the Aumann--Shapley share, the two Sobol'
+indices, and the Shapley effect take six different values on one
+function. The projection slope (1.478) lies 5.3 percent above the
+mean-state total derivative (1.403) and 54 percent above the partial
+derivative (0.959). DEA shadow price ratios deviate from the true marginal
+rates of substitution. Each object answers a well-defined question. None
+of them is a synonym for contribution.
+
+\item \textbf{The production function is an internally consistent
+decomposition tool.} As a decomposition tool it works. As a theory of
+attribution and rewards it requires arguments outside the function: the
+decomposition rule, the baseline state, the degree of homogeneity, the
+institutional parameters, the input distribution, and the intervention
+definition. Within the identification framework these conditions are
+explicit. Supplying them amounts to supplying the theory itself. This
+agrees with the conclusion of Mandler (1999) and carries the test logic
+of Shaikh (1974) from the level of fit to the level of attribution.
+\end{enumerate}
+
+Scope and directions. All conclusions come from the simulation settings.
+The settings are constructed counterexamples and are specific to this
+parameterization. The dispersion bounds in the elasticity-dispersion
+exercise are assumption-driven sensitivity bounds, not confidence sets; the Gaussian
+elasticity draw also produced 2 negative elasticities out of 1,200, a
+limitation that a bounded distribution with the same mean and variance
+would avoid. A counterexample suffices to deny an implication; it
+cannot measure the size of the deviation in real data. The size of each
+condition's failure in real data requires separate empirical study.
+Workable directions include: a general theory of structure recovery from
+incomplete observations (the class of problems in Hester 1976); the
+interpretation of sensitivity indices under correlated inputs (Song,
+Nelson and Staum 2016); joint estimation of aggregation conditions and
+firm-level elasticity dispersion; and independent measurement of
+institutional parameters and shares.
+
+\section*{References}
+\small
+\begin{itemize}
+\item Aumann, R.~J., and L.~S. Shapley. 1974. \emph{Values of Non-Atomic
+Games}. Princeton: Princeton University Press.
+\item Baqaee, D.~R., and E. Farhi. 2020. ``The Macroeconomic Impact of
+Microeconomic Shocks: Beyond Hulten's Theorem.'' \emph{Econometrica} 88
+(3): 1155--1203.
+\item Bogetoft, P., J.~L. Hougaard, and A. Smilgins. 2016. ``Applied Cost
+Allocation: The DEA--Aumann--Shapley Approach.'' \emph{European Journal
+of Operational Research} 254 (2): 667--678.
+\item Brown, M., and W.~W. Chang. 1976. ``Capital Aggregation in a
+General Equilibrium Model of Production.'' \emph{Econometrica} 44 (6):
+1179--1200.
+\item Charnes, A., W.~W. Cooper, and E. Rhodes. 1978. ``Measuring the
+Efficiency of Decision Making Units.'' \emph{European Journal of
+Operational Research} 2 (6): 429--444.
+\item Cobb, C.~W., and P.~H. Douglas. 1928. ``A Theory of Production.''
+\emph{American Economic Review} 18 (1): 139--165.
+\item Felipe, J., and F.~M. Fisher. 2003. ``Aggregation in Production
+Functions: What Applied Economists Should Know.'' \emph{Metroeconomica}
+54 (2--3): 208--262.
+\item Felipe, J., and J.~S.~L. McCombie. 2013. \emph{The Aggregate
+Production Function and the Measurement of Technical Change: `Not Even
+Wrong'}. Cheltenham: Edward Elgar.
+\item Felipe, J., and J.~S.~L. McCombie. 2015. ``Can the Marginal
+Productivity Theory of Distribution be Tested?'' \emph{Review of
+Radical Political Economics} 47 (2): 274--291.
+\item Fisher, F.~M. 1971. ``Aggregate Production Functions and the
+Explanation of Wages: A Simulation Exercise.'' \emph{Review of Economics
+and Statistics} 53 (4): 305--320.
+\item Harcourt, G.~C. 1969. ``Some Cambridge Controversies in the Theory
+of Capital.'' \emph{Journal of Economic Literature} 7 (2): 369--405.
+\item Harsanyi, J.~C. 1959. ``A Bargaining Model for the Cooperative
+n-Person Game.'' In \emph{Contributions to the Theory of Games, Vol.~IV},
+edited by A.~W. Tucker and R.~D. Luce, 325--355. Princeton: Princeton
+University Press.
+\item Heckman, J.~J., and E.~Vytlacil. 2005. ``Structural Equations,
+Treatment Effects, and Econometric Policy Evaluation.''
+\emph{Econometrica} 73 (3): 669--738.
+\item Hester, D.~D. 1976. ``Estimation from Incomplete Samples.''
+Madison: University of Wisconsin, mimeograph.
+\item Imbens, G.~W., and J.~D. Angrist. 1994. ``Identification and
+Estimation of Local Average Treatment Effects.'' \emph{Econometrica} 62
+(2): 467--475.
+\item Mandler, M. 1999. \emph{Dilemmas in Economic Theory: Persisting
+Foundational Problems of Microeconomics}. New York: Oxford University
+Press.
+\item Manski, C.~F. 2003. \emph{Partial Identification of Probability
+Distributions}. New York: Springer.
+\item Owen, A.~B. 2014. ``Sobol' Indices and Shapley Value.''
+\emph{SIAM/ASA Journal on Uncertainty Quantification} 2 (1): 192--204.
+\item Robinson, J. 1953--54. ``The Production Function and the Theory of
+Capital.'' \emph{Review of Economic Studies} 21 (2): 81--106.
+\item Samuelson, P.~A. 1966. ``A Summing Up.'' \emph{Quarterly Journal
+of Economics} 80 (4): 568--583.
+\item Shaikh, A. 1974. ``Laws of Production and Laws of Algebra: The
+Humbug Production Function.'' \emph{Review of Economics and Statistics}
+56 (1): 115--120.
+\item Shapley, L.~S. 1953. ``A Value for n-Person Games.'' In
+\emph{Contributions to the Theory of Games, Vol.~II}, edited by H.~W.
+Kuhn and A.~W. Tucker, 307--317. Princeton: Princeton University Press.
+\item Sobol', I.~M. 2001. ``Global Sensitivity Indices for Nonlinear
+Mathematical Models and Their Monte Carlo Estimates.''
+\emph{Mathematics and Computers in Simulation} 55 (1--3): 271--280.
+\item Song, E., B.~L. Nelson, and J. Staum. 2016. ``Shapley Effects for
+Global Sensitivity Analysis: Theory and Computation.'' \emph{SIAM/ASA
+Journal on Uncertainty Quantification} 4 (1): 605--623.
+\item Sraffa, P. 1960. \emph{Production of Commodities by Means of
+Commodities: Prelude to a Critique of Economic Theory}. Cambridge:
+Cambridge University Press.
+\end{itemize}
+
+\end{document}
